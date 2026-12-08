@@ -2746,7 +2746,27 @@ els.stage.addEventListener('drop', async (e) => {
 
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const modal = document.querySelector('.modal-backdrop');
+    if (modal) {
+      e.preventDefault();
+      modal.remove();
+      return;
+    }
+  }
   if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (appState.currentFile?.kind === 'dir') {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      document.getElementById('fgSelectAllTop')?.click();
+      return;
+    }
+    if (e.key === 'Escape' && appState.gallery.selected.length > 0) {
+      e.preventDefault();
+      document.getElementById('fgSelClear')?.click();
+      return;
+    }
+  }
   if (e.key === 'Escape' && appState.currentFile?.kind === 'image' && appState.currentFile.dir) {
     e.preventDefault();
     loadDir(appState.currentFile.dir, { showGallery: true });
