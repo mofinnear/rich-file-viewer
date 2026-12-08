@@ -664,6 +664,7 @@
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   }
   .other-card {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -675,8 +676,128 @@
     font-size: 12px;
   }
   .other-card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .other-card.cmp-selected { border-color: var(--accent); background: var(--accent-soft); }
   .other-card .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .other-card .size { color: var(--dim); font-size: 11px; flex-shrink: 0; }
+  .other-card .other-check {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .other-card.cmp-selected .other-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .rel-badge {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    max-width: calc(100% - 38px);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(15, 15, 22, 0.76);
+    color: #e4e4e7;
+    font-size: 10px;
+    font-family: var(--mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .other-rel {
+    font-size: 10.5px;
+    color: var(--dim);
+    font-family: var(--mono);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .batch-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .batch-bar .spacer { flex: 1; }
+  button.btn-danger {
+    border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+    background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    color: var(--danger);
+  }
+  button.btn-danger:hover {
+    background: color-mix(in srgb, var(--danger) 24%, var(--surface));
+  }
+  .marquee-box {
+    position: fixed;
+    border: 1.5px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 80;
+    display: none;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-card {
+    width: min(480px, 100%);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-card h4 { margin: 0; font-size: 14px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+  .modal-list {
+    max-height: 150px;
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 8px;
+    color: var(--dim);
+  }
+  .toast {
+    position: fixed;
+    right: 14px;
+    bottom: 34px;
+    z-index: 120;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface-active);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-size: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: opacity .2s ease;
+  }
 
   .filmstrip {
     height: 62px;
@@ -829,7 +950,9 @@ const appState = {
     filter: 'all', // 'all' | 'image' | 'doc' | 'dir'
     query: '',
     size: 'md', // 'sm' | 'md' | 'lg'
+    recursive: false,
     selected: [],
+    lastAnchorPath: '',
   },
   fontSize: 14,
   codeWrap: false,
@@ -956,24 +1079,33 @@ function populateRoots() {
     .join('');
 }
 
-async function loadDir(dirPath, { showGallery = false } = {}) {
+async function loadDir(dirPath, { showGallery = false, recursive } = {}) {
   try {
-    const data = await apiFetch(`/api/list?dir=${encodeURIComponent(dirPath)}`);
+    const useRecursive = showGallery && (recursive !== undefined ? Boolean(recursive) : appState.gallery.recursive);
+    const url = `/api/list?dir=${encodeURIComponent(dirPath)}${useRecursive ? '&recursive=1' : ''}`;
+    const data = await apiFetch(url);
     appState.currentDir = data.dir;
     appState.parentDir = data.parent;
-    appState.dirItems = data.items || [];
+    if (!useRecursive) {
+      appState.dirItems = data.items || [];
+    }
     els.dirBreadcrumb.textContent = data.dir;
     els.dirBreadcrumb.title = data.dir;
     els.btnParentDir.disabled = !data.parent;
     if (showGallery) {
+      appState.gallery.recursive = Boolean(data.recursive);
       appState.gallery.selected = [];
+      appState.gallery.lastAnchorPath = '';
       appState.gallery.query = '';
       appState.currentFile = {
         kind: 'dir',
         path: data.dir,
-        name: data.dir.split('/').filter(Boolean).pop() || data.dir,
+        name: data.dir.split(/[/\\]/).filter(Boolean).pop() || data.dir,
         parent: data.parent,
-        items: appState.dirItems,
+        recursive: Boolean(data.recursive),
+        scannedDirs: data.scannedDirs || 1,
+        truncated: Boolean(data.truncated),
+        items: data.items || [],
       };
       els.pathInput.value = data.dir;
       updateBookmarkIcon();
@@ -1148,6 +1280,48 @@ function renderStage() {
   }
 }
 
+function showToast(msg, duration = 2600) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, duration);
+}
+
+function showModal({ title, bodyHtml, confirmText = '确定', danger = false, onMount, onConfirm }) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal-card">
+      <h4>${escapeHtml(title)}</h4>
+      <div class="modal-body">${bodyHtml}</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" id="modalCancel">取消</button>
+        <button type="button" class="${danger ? 'btn-danger' : 'btn-outline active'}" id="modalOk">${escapeHtml(confirmText)}</button>
+      </div>
+    </div>
+  `;
+  const close = () => backdrop.remove();
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  backdrop.querySelector('#modalCancel').addEventListener('click', close);
+  backdrop.querySelector('#modalOk').addEventListener('click', async () => {
+    const btn = backdrop.querySelector('#modalOk');
+    btn.disabled = true;
+    try {
+      const keepOpen = await onConfirm(backdrop);
+      if (!keepOpen) close();
+      else btn.disabled = false;
+    } catch (err) {
+      btn.disabled = false;
+      showToast(`操作失败: ${err.message}`, 3600);
+    }
+  });
+  document.body.appendChild(backdrop);
+  if (onMount) onMount(backdrop);
+}
+
 /* ==================== FOLDER GALLERY VIEWER ==================== */
 function renderFolderGallery(dirObj) {
   clearStage();
@@ -1155,6 +1329,7 @@ function renderFolderGallery(dirObj) {
   const allDirs = items.filter((it) => it.isDir);
   const allImgs = items.filter((it) => !it.isDir && it.kind === 'image');
   const allOthers = items.filter((it) => !it.isDir && it.kind !== 'image');
+  const itemByPath = new Map(items.map((it) => [it.path, it]));
 
   const g = appState.gallery;
   const sizePxMap = { sm: '110px', md: '165px', lg: '235px' };
@@ -1163,66 +1338,122 @@ function renderFolderGallery(dirObj) {
   toolbar.className = 'sub-toolbar';
   toolbar.innerHTML = `
     <button id="fgUp" class="btn-outline" ${dirObj.parent ? '' : 'disabled'} title="返回上一级文件夹">↑ 上一级</button>
+    <button id="fgFlatten" class="btn-outline ${dirObj.recursive ? 'active' : ''}" title="穿透所有子文件夹，平铺显示全部图片与文件">穿透子目录</button>
     <span class="sep"></span>
     <button class="btn-outline ${g.filter === 'all' ? 'active' : ''}" data-fg-filter="all">全部 (${items.length})</button>
     <button class="btn-outline ${g.filter === 'image' ? 'active' : ''}" data-fg-filter="image">图片 (${allImgs.length})</button>
     <button class="btn-outline ${g.filter === 'doc' ? 'active' : ''}" data-fg-filter="doc">文档/其他 (${allOthers.length})</button>
-    <button class="btn-outline ${g.filter === 'dir' ? 'active' : ''}" data-fg-filter="dir">文件夹 (${allDirs.length})</button>
-    <input id="fgSearch" type="search" placeholder="筛选当前目录..." value="${escapeHtml(g.query)}" style="min-width:120px;flex:1;max-width:220px">
+    ${dirObj.recursive ? '' : `<button class="btn-outline ${g.filter === 'dir' ? 'active' : ''}" data-fg-filter="dir">文件夹 (${allDirs.length})</button>`}
+    <input id="fgSearch" type="search" placeholder="筛选文件名或子目录..." value="${escapeHtml(g.query)}" style="min-width:120px;flex:1;max-width:220px">
     <span class="spacer"></span>
+    <button id="fgSelectAllTop" class="btn-outline" title="选中当前筛选出的全部文件">全选</button>
     <button class="btn-outline ${g.size === 'sm' ? 'active' : ''}" data-fg-size="sm" title="小缩略图">小</button>
     <button class="btn-outline ${g.size === 'md' ? 'active' : ''}" data-fg-size="md" title="中缩略图">中</button>
     <button class="btn-outline ${g.size === 'lg' ? 'active' : ''}" data-fg-size="lg" title="大缩略图">大</button>
-    <span id="fgCompareGroup" style="display:${g.selected.length ? 'inline-flex' : 'none'};align-items:center;gap:4px">
-      <span class="sep"></span>
-      <button id="fgCompareGo" class="btn-outline active" ${g.selected.length === 2 ? '' : 'disabled'}>对比已选 (${g.selected.length}/2)</button>
-      <button id="fgCompareClr" class="btn-outline" title="取消选择">清空</button>
-    </span>
   `;
   els.stage.appendChild(toolbar);
 
+  const batchBar = document.createElement('div');
+  batchBar.className = 'batch-bar';
+  batchBar.style.display = 'none';
+  batchBar.innerHTML = `
+    <strong id="fgSelCount">已选 0 项</strong>
+    <button id="fgSelAll" class="btn-outline">全选</button>
+    <button id="fgSelInvert" class="btn-outline">反选</button>
+    <button id="fgSelClear" class="btn-outline">取消</button>
+    <span class="spacer"></span>
+    <button id="fgCompareGo" class="btn-outline active" style="display:none">双图对比</button>
+    <button id="fgRenameBtn" class="btn-outline" style="display:none">重命名</button>
+    <button id="fgMoveBtn" class="btn-outline">移动到…</button>
+    <button id="fgDeleteBtn" class="btn-danger">安全删除</button>
+  `;
+  els.stage.appendChild(batchBar);
+
   const scroll = document.createElement('div');
   scroll.className = 'gallery-scroll';
+  scroll.style.userSelect = 'none';
   els.stage.appendChild(scroll);
+
+  const marquee = document.createElement('div');
+  marquee.className = 'marquee-box';
+  els.stage.appendChild(marquee);
 
   const statusBar = document.createElement('div');
   statusBar.className = 'status-bar';
   statusBar.innerHTML = `
     <span style="font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(dirObj.path)}</span>
     <span class="spacer"></span>
-    <span>${allImgs.length} 张图片 · ${allDirs.length} 个子文件夹 · ${allOthers.length} 个其他文件</span>
+    <span>${dirObj.recursive ? `已穿透 ${dirObj.scannedDirs} 个目录 · ` : ''}${allImgs.length} 张图片${dirObj.recursive ? '' : ` · ${allDirs.length} 个子文件夹`} · ${allOthers.length} 个其他文件${dirObj.truncated ? '（已达 3000 上限）' : ''}</span>
   `;
   els.stage.appendChild(statusBar);
 
-  function updateCompareBar() {
-    const grp = toolbar.querySelector('#fgCompareGroup');
-    const go = toolbar.querySelector('#fgCompareGo');
-    grp.style.display = g.selected.length ? 'inline-flex' : 'none';
-    go.disabled = g.selected.length !== 2;
-    go.textContent = `对比已选 (${g.selected.length}/2)`;
+  let visibleFilePaths = [];
+  let suppressClickAfterMarquee = false;
+
+  function updateBatchBar() {
+    const count = g.selected.length;
+    batchBar.style.display = count > 0 ? 'flex' : 'none';
+    batchBar.querySelector('#fgSelCount').textContent = `已选 ${count} 项`;
+    const selectedImgs = g.selected.filter((p) => itemByPath.get(p)?.kind === 'image');
+    const cmpBtn = batchBar.querySelector('#fgCompareGo');
+    cmpBtn.style.display = (count === 2 && selectedImgs.length === 2) ? 'inline-flex' : 'none';
+    const renBtn = batchBar.querySelector('#fgRenameBtn');
+    renBtn.style.display = count === 1 ? 'inline-flex' : 'none';
+  }
+
+  function syncSelectionClasses() {
+    const selSet = new Set(g.selected);
+    scroll.querySelectorAll('[data-selectable-path]').forEach((el) => {
+      const p = el.dataset.selectablePath;
+      const isSel = selSet.has(p);
+      el.classList.toggle('cmp-selected', isSel);
+      const chk = el.querySelector('.thumb-check, .other-check');
+      if (chk) chk.textContent = isSel ? '✓' : '';
+    });
+    updateBatchBar();
+  }
+
+  function toggleSelectPath(path, { shiftKey = false } = {}) {
+    if (shiftKey && g.lastAnchorPath && visibleFilePaths.includes(g.lastAnchorPath) && visibleFilePaths.includes(path)) {
+      const a = visibleFilePaths.indexOf(g.lastAnchorPath);
+      const b = visibleFilePaths.indexOf(path);
+      const [start, end] = a < b ? [a, b] : [b, a];
+      const set = new Set(g.selected);
+      for (let i = start; i <= end; i++) set.add(visibleFilePaths[i]);
+      g.selected = Array.from(set);
+    } else {
+      const idx = g.selected.indexOf(path);
+      if (idx !== -1) g.selected.splice(idx, 1);
+      else g.selected.push(path);
+      g.lastAnchorPath = path;
+    }
+    syncSelectionClasses();
   }
 
   function paintGallery() {
     const q = g.query.trim().toLowerCase();
-    const matchQ = (it) => !q || it.name.toLowerCase().includes(q);
+    const matchQ = (it) => !q || it.name.toLowerCase().includes(q) || (it.relDir && it.relDir.toLowerCase().includes(q));
     const showImgs = (g.filter === 'all' || g.filter === 'image') ? allImgs.filter(matchQ) : [];
-    const showDirs = (g.filter === 'all' || g.filter === 'dir') ? allDirs.filter(matchQ) : [];
+    const showDirs = (!dirObj.recursive && (g.filter === 'all' || g.filter === 'dir')) ? allDirs.filter(matchQ) : [];
     const showOthers = (g.filter === 'all' || g.filter === 'doc') ? allOthers.filter(matchQ) : [];
+
+    visibleFilePaths = [...showImgs.map((x) => x.path), ...showOthers.map((x) => x.path)];
+    const selSet = new Set(g.selected);
 
     let html = '';
     if (showImgs.length > 0) {
       html += `<div class="gallery-section">
-        <div class="gallery-section-title">🖼️ 图片 (${showImgs.length}) · 点击大图查看，勾选两张可对比</div>
+        <div class="gallery-section-title">🖼️ 图片 (${showImgs.length}) · 点击大图查看，拖拽空白处可框选，⌘/Shift 可多选</div>
         <div class="thumb-grid" style="--thumb-min:${sizePxMap[g.size] || '165px'}">
           ${showImgs.map((it) => {
-            const selIdx = g.selected.indexOf(it.path);
-            const isSel = selIdx !== -1;
+            const isSel = selSet.has(it.path);
             const isLast = appState.lastViewedPath === it.path;
-            return `<div class="thumb-card ${isSel ? 'cmp-selected' : ''} ${isLast ? 'last-viewed' : ''}" data-img-path="${escapeHtml(it.path)}" title="${escapeHtml(it.name)} (${formatBytes(it.size)})">
+            return `<div class="thumb-card ${isSel ? 'cmp-selected' : ''} ${isLast ? 'last-viewed' : ''}" data-img-path="${escapeHtml(it.path)}" data-selectable-path="${escapeHtml(it.path)}" title="${escapeHtml(it.relDir ? it.relDir + '/' + it.name : it.name)} (${formatBytes(it.size)})">
               <div class="thumb-box">
                 <img loading="lazy" decoding="async" src="/api/raw?path=${encodeURIComponent(it.path)}" alt="${escapeHtml(it.name)}">
               </div>
-              <button type="button" class="thumb-check" data-cmp-pick="${escapeHtml(it.path)}" title="加入双图对比">${isSel ? (selIdx + 1) : '✓'}</button>
+              ${it.relDir ? `<span class="rel-badge" title="${escapeHtml(it.relDir)}">${escapeHtml(it.relDir)}</span>` : ''}
+              <button type="button" class="thumb-check" data-pick-path="${escapeHtml(it.path)}" title="选中/取消选中">${isSel ? '✓' : ''}</button>
               <div class="thumb-meta">
                 <span class="name">${escapeHtml(it.name)}</span>
                 <span class="size">${formatBytes(it.size)}</span>
@@ -1249,11 +1480,16 @@ function renderFolderGallery(dirObj) {
       html += `<div class="gallery-section">
         <div class="gallery-section-title">📄 文档 / 表格 / 其他 (${showOthers.length})</div>
         <div class="other-grid">
-          ${showOthers.map((it) => `<div class="other-card" data-other-path="${escapeHtml(it.path)}" title="${escapeHtml(it.path)}">
-            <span>${kindIcon(it.kind, false)}</span>
-            <span class="name">${escapeHtml(it.name)}</span>
-            <span class="size">${formatBytes(it.size)}</span>
-          </div>`).join('')}
+          ${showOthers.map((it) => {
+            const isSel = selSet.has(it.path);
+            return `<div class="other-card ${isSel ? 'cmp-selected' : ''}" data-other-path="${escapeHtml(it.path)}" data-selectable-path="${escapeHtml(it.path)}" title="${escapeHtml(it.path)}">
+              <button type="button" class="other-check" data-pick-path="${escapeHtml(it.path)}" title="选中/取消选中">${isSel ? '✓' : ''}</button>
+              <span>${kindIcon(it.kind, false)}</span>
+              <span class="name">${escapeHtml(it.name)}</span>
+              ${it.relDir ? `<span class="other-rel" title="${escapeHtml(it.relDir)}">${escapeHtml(it.relDir)}</span>` : ''}
+              <span class="size">${formatBytes(it.size)}</span>
+            </div>`;
+          }).join('')}
         </div>
       </div>`;
     }
@@ -1264,35 +1500,124 @@ function renderFolderGallery(dirObj) {
 
     scroll.innerHTML = html;
 
-    scroll.querySelectorAll('[data-cmp-pick]').forEach((btn) => {
+    scroll.querySelectorAll('[data-pick-path]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const p = btn.dataset.cmpPick;
-        const idx = g.selected.indexOf(p);
-        if (idx !== -1) {
-          g.selected.splice(idx, 1);
-        } else {
-          if (g.selected.length >= 2) g.selected.shift();
-          g.selected.push(p);
-        }
-        updateCompareBar();
-        paintGallery();
+        toggleSelectPath(btn.dataset.pickPath, { shiftKey: e.shiftKey });
       });
     });
 
     scroll.querySelectorAll('[data-img-path]').forEach((card) => {
-      card.addEventListener('click', () => openTarget(card.dataset.imgPath));
+      card.addEventListener('click', (e) => {
+        if (suppressClickAfterMarquee) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          e.preventDefault();
+          toggleSelectPath(card.dataset.imgPath, { shiftKey: e.shiftKey });
+          return;
+        }
+        openTarget(card.dataset.imgPath);
+      });
     });
     scroll.querySelectorAll('[data-sub-dir]').forEach((card) => {
-      card.addEventListener('click', () => loadDir(card.dataset.subDir, { showGallery: true }));
+      card.addEventListener('click', () => {
+        if (suppressClickAfterMarquee) return;
+        loadDir(card.dataset.subDir, { showGallery: true });
+      });
     });
     scroll.querySelectorAll('[data-other-path]').forEach((card) => {
-      card.addEventListener('click', () => openTarget(card.dataset.otherPath));
+      card.addEventListener('click', (e) => {
+        if (suppressClickAfterMarquee) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          e.preventDefault();
+          toggleSelectPath(card.dataset.otherPath, { shiftKey: e.shiftKey });
+          return;
+        }
+        openTarget(card.dataset.otherPath);
+      });
     });
+
+    updateBatchBar();
   }
+
+  // Rubber-band marquee drag selection
+  let dragStart = null;
+  let baseSelection = [];
+  let marqueeActive = false;
+
+  scroll.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest('button, input, select, .folder-card')) return;
+    dragStart = { x: e.clientX, y: e.clientY, additive: e.shiftKey || e.metaKey || e.ctrlKey };
+    baseSelection = dragStart.additive ? [...g.selected] : [];
+    marqueeActive = false;
+  });
+
+  const onMouseMove = (e) => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (!marqueeActive && Math.hypot(dx, dy) > 6) {
+      marqueeActive = true;
+      marquee.style.display = 'block';
+    }
+    if (!marqueeActive) return;
+
+    const left = Math.min(dragStart.x, e.clientX);
+    const top = Math.min(dragStart.y, e.clientY);
+    const right = Math.max(dragStart.x, e.clientX);
+    const bottom = Math.max(dragStart.y, e.clientY);
+
+    marquee.style.left = `${left}px`;
+    marquee.style.top = `${top}px`;
+    marquee.style.width = `${right - left}px`;
+    marquee.style.height = `${bottom - top}px`;
+
+    const sel = new Set(baseSelection);
+    scroll.querySelectorAll('[data-selectable-path]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const intersects = !(r.right < left || r.left > right || r.bottom < top || r.top > bottom);
+      if (intersects) sel.add(el.dataset.selectablePath);
+    });
+    g.selected = Array.from(sel);
+    syncSelectionClasses();
+  };
+
+  const onMouseUp = (e) => {
+    if (!dragStart) return;
+    const wasMarquee = marqueeActive;
+    dragStart = null;
+    marqueeActive = false;
+    marquee.style.display = 'none';
+    if (wasMarquee) {
+      suppressClickAfterMarquee = true;
+      setTimeout(() => { suppressClickAfterMarquee = false; }, 60);
+    } else if (!e.target.closest('[data-selectable-path], button, .folder-card') && g.selected.length > 0) {
+      g.selected = [];
+      syncSelectionClasses();
+    }
+  };
+
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+
+  // Clean up window listeners when stage re-renders
+  const origClear = scroll.remove.bind(scroll);
+  const observer = new MutationObserver(() => {
+    if (!document.body.contains(scroll)) {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      observer.disconnect();
+    }
+  });
+  observer.observe(els.stage, { childList: true });
 
   toolbar.querySelector('#fgUp').addEventListener('click', () => {
     if (dirObj.parent) loadDir(dirObj.parent, { showGallery: true });
+  });
+  toolbar.querySelector('#fgFlatten').addEventListener('click', () => {
+    const next = !dirObj.recursive;
+    if (next && g.filter === 'dir') g.filter = 'all';
+    loadDir(dirObj.path, { showGallery: true, recursive: next });
   });
   toolbar.querySelectorAll('[data-fg-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1312,13 +1637,122 @@ function renderFolderGallery(dirObj) {
     g.query = e.target.value;
     paintGallery();
   });
-  toolbar.querySelector('#fgCompareGo').addEventListener('click', () => {
+
+  const selectAllVisible = () => {
+    g.selected = [...visibleFilePaths];
+    syncSelectionClasses();
+  };
+  toolbar.querySelector('#fgSelectAllTop').addEventListener('click', selectAllVisible);
+  batchBar.querySelector('#fgSelAll').addEventListener('click', selectAllVisible);
+  batchBar.querySelector('#fgSelInvert').addEventListener('click', () => {
+    const cur = new Set(g.selected);
+    g.selected = visibleFilePaths.filter((p) => !cur.has(p));
+    syncSelectionClasses();
+  });
+  batchBar.querySelector('#fgSelClear').addEventListener('click', () => {
+    g.selected = [];
+    syncSelectionClasses();
+  });
+  batchBar.querySelector('#fgCompareGo').addEventListener('click', () => {
     if (g.selected.length === 2) openTarget(g.selected[0], g.selected[1]);
   });
-  toolbar.querySelector('#fgCompareClr').addEventListener('click', () => {
-    g.selected = [];
-    updateCompareBar();
-    paintGallery();
+
+  batchBar.querySelector('#fgRenameBtn').addEventListener('click', () => {
+    if (g.selected.length !== 1) return;
+    const srcPath = g.selected[0];
+    const oldName = srcPath.split(/[/\\]/).pop() || '';
+    showModal({
+      title: '重命名文件',
+      confirmText: '确认重命名',
+      bodyHtml: `
+        <div style="font-size:12px;color:var(--dim);margin-bottom:6px">原名称：<code>${escapeHtml(oldName)}</code></div>
+        <input id="rnInput" type="text" value="${escapeHtml(oldName)}" style="width:100%">
+      `,
+      onMount: (bd) => {
+        const inp = bd.querySelector('#rnInput');
+        inp.focus();
+        const dot = oldName.lastIndexOf('.');
+        inp.setSelectionRange(0, dot > 0 ? dot : oldName.length);
+      },
+      onConfirm: async (bd) => {
+        const newName = bd.querySelector('#rnInput').value.trim();
+        if (!newName) { showToast('请输入新文件名'); return true; }
+        await apiFetch('/api/files/rename', {
+          method: 'POST',
+          body: JSON.stringify({ path: srcPath, newName }),
+        });
+        showToast(`已重命名为 ${newName}`);
+        await loadDir(dirObj.path, { showGallery: true, recursive: dirObj.recursive });
+      },
+    });
+  });
+
+  batchBar.querySelector('#fgMoveBtn').addEventListener('click', () => {
+    if (g.selected.length === 0) return;
+    const quickDirs = [];
+    if (dirObj.parent) quickDirs.push({ label: '↑ 上一级目录', path: dirObj.parent });
+    for (const d of (appState.dirItems || []).filter((x) => x.isDir).slice(0, 8)) {
+      quickDirs.push({ label: `📁 ${d.name}`, path: d.path });
+    }
+    const chipsHtml = quickDirs.map((qd) =>
+      `<span class="chip" data-mv-quick="${escapeHtml(qd.path)}" title="${escapeHtml(qd.path)}">${escapeHtml(qd.label)}</span>`
+    ).join('');
+    showModal({
+      title: `移动 ${g.selected.length} 个文件到…`,
+      confirmText: '开始移动',
+      bodyHtml: `
+        <input id="mvDest" type="text" value="${escapeHtml(dirObj.path)}" placeholder="输入目标文件夹绝对路径..." style="width:100%;font-family:var(--mono);font-size:12px">
+        <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--dim)">
+          <input id="mvCreate" type="checkbox" checked> 目标文件夹不存在时自动创建（同名文件自动编号防覆盖）
+        </label>
+        ${chipsHtml ? `<div style="margin-top:10px"><div style="font-size:11.5px;color:var(--dim);margin-bottom:5px">快捷选择：</div><div class="chip-grid">${chipsHtml}</div></div>` : ''}
+      `,
+      onMount: (bd) => {
+        const inp = bd.querySelector('#mvDest');
+        inp.focus();
+        bd.querySelectorAll('[data-mv-quick]').forEach((c) => {
+          c.addEventListener('click', () => { inp.value = c.dataset.mvQuick; });
+        });
+      },
+      onConfirm: async (bd) => {
+        const destDir = bd.querySelector('#mvDest').value.trim();
+        const createDest = bd.querySelector('#mvCreate').checked;
+        if (!destDir) { showToast('请输入目标文件夹路径'); return true; }
+        const res = await apiFetch('/api/files/move', {
+          method: 'POST',
+          body: JSON.stringify({ paths: g.selected, destDir, createDest }),
+        });
+        const movedCount = (res.moved || []).length;
+        const errCount = (res.errors || []).length;
+        showToast(`移动完成：成功 ${movedCount} 项${errCount ? `，失败 ${errCount} 项` : ''}`);
+        await loadDir(dirObj.path, { showGallery: true, recursive: dirObj.recursive });
+      },
+    });
+  });
+
+  batchBar.querySelector('#fgDeleteBtn').addEventListener('click', () => {
+    if (g.selected.length === 0) return;
+    const previewNames = g.selected.slice(0, 10).map((p) => escapeHtml(p.split(/[/\\]/).pop())).join('<br>');
+    const more = g.selected.length > 10 ? `<br>…等共 ${g.selected.length} 项` : '';
+    showModal({
+      title: `确认安全删除 ${g.selected.length} 个文件？`,
+      confirmText: '确认移入待删除 / 回收站',
+      danger: true,
+      bodyHtml: `
+        <div style="font-size:12px;color:var(--dim);margin-bottom:8px">
+          文件不会被永久销毁：本机有 <code>safe-rm</code> 时会移入同盘 <code>99_待删除/</code>，否则移入系统回收站/废纸篓。
+        </div>
+        <div class="modal-list">${previewNames}${more}</div>
+      `,
+      onConfirm: async () => {
+        const res = await apiFetch('/api/files/delete', {
+          method: 'POST',
+          body: JSON.stringify({ paths: g.selected }),
+        });
+        showToast(res.message || `已安全移除 ${res.count || g.selected.length} 项`);
+        await loadDir(dirObj.path, { showGallery: true, recursive: dirObj.recursive });
+      },
+    });
   });
 
   paintGallery();
