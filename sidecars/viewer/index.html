@@ -2746,13 +2746,16 @@ els.stage.addEventListener('drop', async (e) => {
 
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    const modal = document.querySelector('.modal-backdrop');
-    if (modal) {
+  const modal = document.querySelector('.modal-backdrop');
+  if (modal) {
+    if (e.key === 'Escape') {
       e.preventDefault();
       modal.remove();
-      return;
+    } else if (e.key === 'Enter' && document.activeElement?.id !== 'modalCancel') {
+      e.preventDefault();
+      modal.querySelector('#modalOk')?.click();
     }
+    return;
   }
   if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
   if (appState.currentFile?.kind === 'dir') {
@@ -2761,11 +2764,49 @@ window.addEventListener('keydown', (e) => {
       document.getElementById('fgSelectAllTop')?.click();
       return;
     }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && appState.gallery.selected.length > 0) {
+      e.preventDefault();
+      document.getElementById('fgDeleteBtn')?.click();
+      return;
+    }
     if (e.key === 'Escape' && appState.gallery.selected.length > 0) {
       e.preventDefault();
       document.getElementById('fgSelClear')?.click();
       return;
     }
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && appState.currentFile?.kind === 'image' && appState.currentFile.path) {
+    e.preventDefault();
+    const file = appState.currentFile;
+    const idx = appState.siblings.findIndex((s) => s.path === file.path);
+    const nextTarget = appState.siblings[idx + 1]?.path || appState.siblings[idx - 1]?.path || '';
+    showModal({
+      title: '确认安全删除当前图片？',
+      confirmText: '确认移入待删除 / 回收站',
+      danger: true,
+      bodyHtml: `
+        <div style="font-size:12px;color:var(--dim);margin-bottom:8px">
+          文件不会被永久销毁：本机有 <code>safe-rm</code> 时会移入同盘 <code>99_待删除/</code>，否则移入系统回收站/废纸篓。
+        </div>
+        <div class="modal-list">${escapeHtml(file.name)}</div>
+      `,
+      onConfirm: async () => {
+        const res = await apiFetch('/api/files/delete', {
+          method: 'POST',
+          body: JSON.stringify({ paths: [file.path] }),
+        });
+        showToast(res.message || `已安全移除 ${file.name}`);
+        if (nextTarget) {
+          await openTarget(nextTarget);
+        } else if (file.dir) {
+          await loadDir(file.dir, { showGallery: true });
+        } else {
+          appState.currentFile = null;
+          renderWelcome();
+        }
+      },
+    });
+    return;
   }
   if (e.key === 'Escape' && appState.currentFile?.kind === 'image' && appState.currentFile.dir) {
     e.preventDefault();
