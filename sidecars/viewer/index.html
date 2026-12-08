@@ -945,6 +945,7 @@ const appState = {
   currentFile: null,
   siblings: [],
   lastViewedPath: '',
+  lastGallery: null,
   filmstripOpen: true,
   gallery: {
     filter: 'all', // 'all' | 'image' | 'doc' | 'dir'
@@ -1079,7 +1080,7 @@ function populateRoots() {
     .join('');
 }
 
-async function loadDir(dirPath, { showGallery = false, recursive } = {}) {
+async function loadDir(dirPath, { showGallery = false, recursive, preserveFilter = false, restoreScroll = false } = {}) {
   try {
     const useRecursive = showGallery && (recursive !== undefined ? Boolean(recursive) : appState.gallery.recursive);
     const url = `/api/list?dir=${encodeURIComponent(dirPath)}${useRecursive ? '&recursive=1' : ''}`;
@@ -1096,7 +1097,9 @@ async function loadDir(dirPath, { showGallery = false, recursive } = {}) {
       appState.gallery.recursive = Boolean(data.recursive);
       appState.gallery.selected = [];
       appState.gallery.lastAnchorPath = '';
-      appState.gallery.query = '';
+      if (!preserveFilter) {
+        appState.gallery.query = '';
+      }
       appState.currentFile = {
         kind: 'dir',
         path: data.dir,
@@ -1105,6 +1108,7 @@ async function loadDir(dirPath, { showGallery = false, recursive } = {}) {
         recursive: Boolean(data.recursive),
         scannedDirs: data.scannedDirs || 1,
         truncated: Boolean(data.truncated),
+        restoreScroll: Boolean(restoreScroll),
         items: data.items || [],
       };
       els.pathInput.value = data.dir;
@@ -1115,6 +1119,23 @@ async function loadDir(dirPath, { showGallery = false, recursive } = {}) {
   } catch (err) {
     if (showGallery) renderError(err.message);
     else els.fileList.innerHTML = `<div style="padding:10px;color:var(--danger);font-size:12px;">${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function returnToGallery(fallbackDir) {
+  const lg = appState.lastGallery;
+  if (lg && lg.dir) {
+    appState.gallery.filter = lg.filter || 'all';
+    appState.gallery.query = lg.query || '';
+    return loadDir(lg.dir, {
+      showGallery: true,
+      recursive: lg.recursive,
+      preserveFilter: true,
+      restoreScroll: true,
+    });
+  }
+  if (fallbackDir) {
+    return loadDir(fallbackDir, { showGallery: true, restoreScroll: true });
   }
 }
 
@@ -1507,6 +1528,16 @@ function renderFolderGallery(dirObj) {
       });
     });
 
+    const saveGallerySnapshot = () => {
+      appState.lastGallery = {
+        dir: dirObj.path,
+        recursive: dirObj.recursive,
+        scrollTop: scroll.scrollTop,
+        filter: g.filter,
+        query: g.query,
+      };
+    };
+
     scroll.querySelectorAll('[data-img-path]').forEach((card) => {
       card.addEventListener('click', (e) => {
         if (suppressClickAfterMarquee) return;
@@ -1515,6 +1546,7 @@ function renderFolderGallery(dirObj) {
           toggleSelectPath(card.dataset.imgPath, { shiftKey: e.shiftKey });
           return;
         }
+        saveGallerySnapshot();
         openTarget(card.dataset.imgPath);
       });
     });
@@ -1532,6 +1564,7 @@ function renderFolderGallery(dirObj) {
           toggleSelectPath(card.dataset.otherPath, { shiftKey: e.shiftKey });
           return;
         }
+        saveGallerySnapshot();
         openTarget(card.dataset.otherPath);
       });
     });
@@ -1654,7 +1687,16 @@ function renderFolderGallery(dirObj) {
     syncSelectionClasses();
   });
   batchBar.querySelector('#fgCompareGo').addEventListener('click', () => {
-    if (g.selected.length === 2) openTarget(g.selected[0], g.selected[1]);
+    if (g.selected.length === 2) {
+      appState.lastGallery = {
+        dir: dirObj.path,
+        recursive: dirObj.recursive,
+        scrollTop: scroll.scrollTop,
+        filter: g.filter,
+        query: g.query,
+      };
+      openTarget(g.selected[0], g.selected[1]);
+    }
   });
 
   batchBar.querySelector('#fgRenameBtn').addEventListener('click', () => {
@@ -1750,12 +1792,47 @@ function renderFolderGallery(dirObj) {
           body: JSON.stringify({ paths: g.selected }),
         });
         showToast(res.message || `已安全移除 ${res.count || g.selected.length} 项`);
-        await loadDir(dirObj.path, { showGallery: true, recursive: dirObj.recursive });
+        appState.lastGallery = {
+          dir: dirObj.path,
+          recursive: dirObj.recursive,
+          scrollTop: scroll.scrollTop,
+          filter: g.filter,
+          query: g.query,
+        };
+        await loadDir(dirObj.path, { showGallery: true, recursive: dirObj.recursive, preserveFilter: true, restoreScroll: true });
       },
     });
   });
 
   paintGallery();
+
+  if (dirObj.restoreScroll || appState.lastViewedPath) {
+    requestAnimationFrame(() => {
+      const lg = appState.lastGallery;
+      let restoredTop = false;
+      if (dirObj.restoreScroll && lg && lg.dir === dirObj.path && Number.isFinite(lg.scrollTop)) {
+        scroll.scrollTop = lg.scrollTop;
+        restoredTop = true;
+      }
+      if (appState.lastViewedPath) {
+        let targetEl = null;
+        for (const el of scroll.querySelectorAll('[data-selectable-path]')) {
+          if (el.dataset.selectablePath === appState.lastViewedPath) {
+            targetEl = el;
+            break;
+          }
+        }
+        if (targetEl) {
+          const sr = scroll.getBoundingClientRect();
+          const tr = targetEl.getBoundingClientRect();
+          const outOfView = tr.top < sr.top + 8 || tr.bottom > sr.bottom - 8;
+          if (!restoredTop || outOfView) {
+            targetEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
+      }
+    });
+  }
 }
 
 /* ==================== IMAGE VIEWER ==================== */
@@ -2043,7 +2120,7 @@ function renderImageViewer(file) {
   });
 
   toolbar.querySelector('#ivGallery')?.addEventListener('click', () => {
-    if (file.dir) loadDir(file.dir, { showGallery: true });
+    returnToGallery(file.dir);
   });
 
   if (appState.siblings.length > 1) {
@@ -2798,8 +2875,8 @@ window.addEventListener('keydown', (e) => {
         showToast(res.message || `已安全移除 ${file.name}`);
         if (nextTarget) {
           await openTarget(nextTarget);
-        } else if (file.dir) {
-          await loadDir(file.dir, { showGallery: true });
+        } else if (file.dir || appState.lastGallery?.dir) {
+          await returnToGallery(file.dir);
         } else {
           appState.currentFile = null;
           renderWelcome();
@@ -2808,9 +2885,9 @@ window.addEventListener('keydown', (e) => {
     });
     return;
   }
-  if (e.key === 'Escape' && appState.currentFile?.kind === 'image' && appState.currentFile.dir) {
+  if (e.key === 'Escape' && appState.currentFile?.kind === 'image' && (appState.currentFile.dir || appState.lastGallery?.dir)) {
     e.preventDefault();
-    loadDir(appState.currentFile.dir, { showGallery: true });
+    returnToGallery(appState.currentFile.dir);
     return;
   }
   if (appState.currentFile?.kind === 'image' && appState.siblings.length > 1) {
