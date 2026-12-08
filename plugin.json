@@ -1,0 +1,15 @@
+{
+  "name": "rich-file-viewer",
+  "displayName": "增强文件预览",
+  "version": "1.0.0",
+  "description": "增强版文件预览面板：支持图片滚轮缩放/拖拽/旋转/双图卷帘对比、文件夹缩略图画廊、PDF 内嵌阅读、Excel(XLSX)/CSV 表格筛选排序、DOCX/Markdown/JSON/代码增强查看。",
+  "author": "mofinnear",
+  "homepage": "https://github.com/mofinnear/rich-file-viewer",
+  "repository": "https://github.com/mofinnear/rich-file-viewer",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开增强文件预览面板",
+    "在增强预览中打开这张图片并支持放大对比",
+    "在增强预览中打开这个文件夹查看图片画廊"
+  ]
+}
