@@ -798,6 +798,24 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     transition: opacity .2s ease;
   }
+  .size-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 11px;
+    color: var(--dim);
+    flex-shrink: 0;
+  }
+  .size-slider {
+    width: 82px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
 
   .filmstrip {
     height: 62px;
@@ -951,7 +969,7 @@ const appState = {
   gallery: {
     filter: 'all', // 'all' | 'image' | 'doc' | 'dir'
     query: '',
-    size: 'md', // 'sm' | 'md' | 'lg'
+    sizePx: 165, // 90..360
     recursive: true,
     selected: [],
     lastAnchorPath: '',
@@ -1395,7 +1413,7 @@ function renderFolderGallery(dirObj) {
   const itemByPath = new Map(items.map((it) => [it.path, it]));
 
   const g = appState.gallery;
-  const sizePxMap = { sm: '110px', md: '165px', lg: '235px' };
+  if (!Number.isFinite(g.sizePx)) g.sizePx = 165;
 
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
@@ -1410,9 +1428,11 @@ function renderFolderGallery(dirObj) {
     <input id="fgSearch" type="search" placeholder="筛选文件名或子目录..." value="${escapeHtml(g.query)}" style="min-width:120px;flex:1;max-width:220px">
     <span class="spacer"></span>
     <button id="fgSelectAllTop" class="btn-outline" title="选中当前筛选出的全部文件">全选</button>
-    <button class="btn-outline ${g.size === 'sm' ? 'active' : ''}" data-fg-size="sm" title="小缩略图">小</button>
-    <button class="btn-outline ${g.size === 'md' ? 'active' : ''}" data-fg-size="md" title="中缩略图">中</button>
-    <button class="btn-outline ${g.size === 'lg' ? 'active' : ''}" data-fg-size="lg" title="大缩略图">大</button>
+    <label class="size-slider-wrap" title="拖动调节缩略图大小">
+      <span>小</span>
+      <input id="fgSizeSlider" class="size-slider" type="range" min="90" max="360" step="5" value="${g.sizePx}">
+      <span>大</span>
+    </label>
   `;
   els.stage.appendChild(toolbar);
 
@@ -1507,7 +1527,7 @@ function renderFolderGallery(dirObj) {
     if (showImgs.length > 0) {
       html += `<div class="gallery-section">
         <div class="gallery-section-title">🖼️ 图片 (${showImgs.length}) · 点击大图查看，拖拽空白处可框选，⌘/Shift 可多选</div>
-        <div class="thumb-grid" style="--thumb-min:${sizePxMap[g.size] || '165px'}">
+        <div class="thumb-grid" style="--thumb-min:${g.sizePx}px">
           ${showImgs.map((it) => {
             const isSel = selSet.has(it.path);
             const isLast = appState.lastViewedPath === it.path;
@@ -1701,11 +1721,11 @@ function renderFolderGallery(dirObj) {
       paintGallery();
     });
   });
-  toolbar.querySelectorAll('[data-fg-size]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      g.size = btn.dataset.fgSize;
-      toolbar.querySelectorAll('[data-fg-size]').forEach((b) => b.classList.toggle('active', b === btn));
-      paintGallery();
+  toolbar.querySelector('#fgSizeSlider').addEventListener('input', (e) => {
+    const px = Number(e.target.value) || 165;
+    g.sizePx = px;
+    scroll.querySelectorAll('.thumb-grid').forEach((grid) => {
+      grid.style.setProperty('--thumb-min', `${px}px`);
     });
   });
   toolbar.querySelector('#fgSearch').addEventListener('input', (e) => {
