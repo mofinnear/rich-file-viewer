@@ -833,6 +833,7 @@
 <body>
 
 <div class="topbar">
+  <button id="btnBack" class="btn-outline" title="返回画廊 / 上一级 (Esc)" disabled>← 返回</button>
   <button id="btnToggleSidebar" class="btn-outline" title="展开/收起文件栏">目录</button>
   <form class="path-form" id="pathForm">
     <input id="pathInput" type="text" placeholder="输入绝对路径或 file:// 链接，或直接拖入文件...">
@@ -979,6 +980,7 @@ const appState = {
 
 const els = {
   sidebar: document.getElementById('sidebar'),
+  btnBack: document.getElementById('btnBack'),
   btnToggleSidebar: document.getElementById('btnToggleSidebar'),
   pathForm: document.getElementById('pathForm'),
   pathInput: document.getElementById('pathInput'),
@@ -999,6 +1001,26 @@ const els = {
 if (window.innerWidth < 760) {
   els.sidebar.classList.add('hidden');
 }
+
+els.btnBack.addEventListener('click', () => {
+  const f = appState.currentFile;
+  if (!f) return;
+  if (f.kind === 'dir') {
+    if (f.parent) {
+      loadDir(f.parent, { showGallery: true });
+    } else {
+      appState.currentFile = null;
+      renderWelcome();
+    }
+    return;
+  }
+  if (f.dir || appState.lastGallery?.dir) {
+    returnToGallery(f.dir);
+  } else {
+    appState.currentFile = null;
+    renderWelcome();
+  }
+});
 
 els.btnToggleSidebar.addEventListener('click', () => {
   document.body.classList.remove('canvas-fullscreen');
@@ -1236,8 +1258,27 @@ function renderError(msg) {
   els.stage.appendChild(box);
 }
 
+function updateBackButton() {
+  const f = appState.currentFile;
+  if (!f) {
+    els.btnBack.disabled = true;
+    els.btnBack.classList.remove('active');
+    els.btnBack.title = '返回';
+    return;
+  }
+  els.btnBack.disabled = false;
+  if (f.kind === 'dir') {
+    els.btnBack.classList.remove('active');
+    els.btnBack.title = f.parent ? '返回上一级目录' : '返回首页';
+  } else {
+    els.btnBack.classList.add('active');
+    els.btnBack.title = (f.dir || appState.lastGallery?.dir) ? '返回画廊 (Esc)' : '返回首页 (Esc)';
+  }
+}
+
 function renderWelcome() {
   clearStage();
+  updateBackButton();
   const wrap = document.createElement('div');
   wrap.className = 'welcome';
   const rootsHtml = (appState.workspaceRoots.length ? appState.workspaceRoots : [appState.homeDir]).filter(Boolean)
@@ -1284,6 +1325,7 @@ function renderWelcome() {
 }
 
 function renderStage() {
+  updateBackButton();
   const file = appState.currentFile;
   if (!file) { renderWelcome(); return; }
   switch (file.kind) {
@@ -1850,7 +1892,7 @@ function renderImageViewer(file) {
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
   toolbar.innerHTML = `
-    ${file.dir ? `<button id="ivGallery" class="btn-outline" title="返回文件夹画廊 (Esc)">▦ 画廊</button><span class="sep"></span>` : ''}
+    ${(file.dir || appState.lastGallery?.dir) ? `<button id="ivGallery" class="btn-outline active" title="返回文件夹画廊 (Esc)">← 返回画廊</button><span class="sep"></span>` : `<button id="ivGallery" class="btn-outline active" title="返回首页 (Esc)">← 返回</button><span class="sep"></span>`}
     <button id="ivFit" class="btn-outline">适应</button>
     <button id="iv100" class="btn-outline">1:1</button>
     <button id="ivOut" class="btn-outline">-</button>
@@ -2120,7 +2162,8 @@ function renderImageViewer(file) {
   });
 
   toolbar.querySelector('#ivGallery')?.addEventListener('click', () => {
-    returnToGallery(file.dir);
+    if (file.dir || appState.lastGallery?.dir) returnToGallery(file.dir);
+    else { appState.currentFile = null; renderWelcome(); }
   });
 
   if (appState.siblings.length > 1) {
@@ -2885,9 +2928,14 @@ window.addEventListener('keydown', (e) => {
     });
     return;
   }
-  if (e.key === 'Escape' && appState.currentFile?.kind === 'image' && (appState.currentFile.dir || appState.lastGallery?.dir)) {
+  if (e.key === 'Escape' && appState.currentFile && appState.currentFile.kind !== 'dir') {
     e.preventDefault();
-    returnToGallery(appState.currentFile.dir);
+    if (appState.currentFile.dir || appState.lastGallery?.dir) {
+      returnToGallery(appState.currentFile.dir);
+    } else {
+      appState.currentFile = null;
+      renderWelcome();
+    }
     return;
   }
   if (appState.currentFile?.kind === 'image' && appState.siblings.length > 1) {
