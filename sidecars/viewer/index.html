@@ -1037,6 +1037,54 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     transition: opacity .2s ease;
   }
+
+  /* Finder-style Context Menu */
+  .ctx-menu {
+    position: fixed;
+    z-index: 150;
+    min-width: 196px;
+    max-width: 260px;
+    padding: 5px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface) 92%, var(--bg));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid color-mix(in srgb, var(--fg) 14%, var(--line));
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    user-select: none;
+  }
+  .ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 9px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg);
+    font-size: 12.5px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .ctx-item:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ctx-item:hover:not(:disabled) .ctx-shortcut { color: rgba(255, 255, 255, 0.8); }
+  .ctx-item.danger { color: var(--danger); }
+  .ctx-item.danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+  .ctx-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.85; }
+  .ctx-item .ctx-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctx-shortcut { font-size: 11px; color: var(--dim); font-family: var(--mono); }
+  .ctx-sep {
+    height: 1px;
+    background: color-mix(in srgb, var(--line) 80%, transparent);
+    margin: 4px 6px;
+  }
   .size-slider-wrap {
     display: inline-flex;
     align-items: center;
@@ -3930,8 +3978,379 @@ els.stage.addEventListener('drop', async (e) => {
   }
 });
 
+/* ==================== CONTEXT MENU (FINDER-STYLE) ==================== */
+let activeCtxMenu = null;
+
+function closeContextMenu() {
+  if (activeCtxMenu) {
+    activeCtxMenu.remove();
+    activeCtxMenu = null;
+  }
+}
+
+function getParentDirPath(p) {
+  if (!p) return '';
+  const cleaned = p.replace(/[/\\]+$/, '');
+  const idx = Math.max(cleaned.lastIndexOf('/'), cleaned.lastIndexOf('\\'));
+  if (idx <= 0) return cleaned.startsWith('/') ? '/' : '';
+  return cleaned.slice(0, idx);
+}
+
+async function refreshAfterFileOp(fallbackDir) {
+  if (appState.currentFile?.kind === 'dir') {
+    const scrollEl = document.querySelector('.gallery-scroll');
+    appState.lastGallery = {
+      dir: appState.currentFile.path,
+      recursive: appState.currentFile.recursive,
+      scrollTop: scrollEl ? scrollEl.scrollTop : 0,
+      filter: appState.gallery.filter,
+      query: appState.gallery.query,
+    };
+    await loadDir(appState.currentFile.path, {
+      showGallery: true,
+      recursive: appState.currentFile.recursive,
+      preserveFilter: true,
+      restoreScroll: true,
+    });
+  } else {
+    const st = await apiFetch('/api/state');
+    appState.recent = st.recent || [];
+    appState.bookmarks = st.bookmarks || [];
+    if (appState.currentDir) loadDir(appState.currentDir);
+    if (!appState.currentFile) renderWelcome();
+    else if (fallbackDir && appState.currentFile.dir === fallbackDir) {
+      if (appState.currentFile.kind === 'image' || appState.currentFile.kind === 'audio') {
+        try {
+          const sib = await apiFetch(`/api/siblings?path=${encodeURIComponent(appState.currentFile.path)}`);
+          appState.siblings = sib.images || [];
+          appState.audioSiblings = sib.audios || [];
+        } catch {}
+      }
+      renderStage();
+    }
+  }
+}
+
+function openRenameDialog(srcPath) {
+  const oldName = srcPath.split(/[/\\]/).pop() || '';
+  showModal({
+    title: '重命名',
+    confirmText: '确认重命名',
+    bodyHtml: `
+      <div style="font-size:12px;color:var(--dim);margin-bottom:6px">原名称：<code>${escapeHtml(oldName)}</code></div>
+      <input id="rnInput" type="text" spellcheck="false" value="${escapeHtml(oldName)}" style="width:100%">
+    `,
+    onMount: (bd) => {
+      const inp = bd.querySelector('#rnInput');
+      inp.focus();
+      const dot = oldName.lastIndexOf('.');
+      inp.setSelectionRange(0, dot > 0 ? dot : oldName.length);
+    },
+    onConfirm: async (bd) => {
+      const newName = bd.querySelector('#rnInput').value.trim();
+      if (!newName) { showToast('请输入新名称'); return true; }
+      const res = await apiFetch('/api/files/rename', {
+        method: 'POST',
+        body: JSON.stringify({ path: srcPath, newName }),
+      });
+      showToast(`已重命名为 ${newName}`);
+      if (appState.currentFile?.path === srcPath && res.to) {
+        await openTarget(res.to);
+      } else {
+        await refreshAfterFileOp(getParentDirPath(srcPath));
+      }
+    },
+  });
+}
+
+function openMoveDialog(paths, defaultDir) {
+  const baseDir = defaultDir || getParentDirPath(paths[0]) || appState.currentDir || appState.homeDir;
+  const quickDirs = [];
+  const parent = getParentDirPath(baseDir);
+  if (parent && parent !== baseDir) quickDirs.push({ label: '↑ 上一级目录', path: parent });
+  for (const d of (appState.dirItems || []).filter((x) => x.isDir).slice(0, 8)) {
+    quickDirs.push({ label: `📁 ${d.name}`, path: d.path });
+  }
+  const chipsHtml = quickDirs.map((qd) =>
+    `<span class="chip" data-mv-quick="${escapeHtml(qd.path)}" title="${escapeHtml(qd.path)}">${escapeHtml(qd.label)}</span>`
+  ).join('');
+  showModal({
+    title: `移动 ${paths.length} 个项目到…`,
+    confirmText: '开始移动',
+    bodyHtml: `
+      <input id="mvDest" type="text" spellcheck="false" value="${escapeHtml(baseDir)}" placeholder="输入目标文件夹绝对路径..." style="width:100%;font-family:var(--mono);font-size:12px">
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--dim)">
+        <input id="mvCreate" type="checkbox" checked> 目标文件夹不存在时自动创建（同名自动编号防覆盖）
+      </label>
+      ${chipsHtml ? `<div style="margin-top:10px"><div style="font-size:11.5px;color:var(--dim);margin-bottom:5px">快捷选择：</div><div class="chip-grid">${chipsHtml}</div></div>` : ''}
+    `,
+    onMount: (bd) => {
+      const inp = bd.querySelector('#mvDest');
+      inp.focus();
+      bd.querySelectorAll('[data-mv-quick]').forEach((c) => {
+        c.addEventListener('click', () => { inp.value = c.dataset.mvQuick; });
+      });
+    },
+    onConfirm: async (bd) => {
+      const destDir = bd.querySelector('#mvDest').value.trim();
+      const createDest = bd.querySelector('#mvCreate').checked;
+      if (!destDir) { showToast('请输入目标文件夹路径'); return true; }
+      const res = await apiFetch('/api/files/move', {
+        method: 'POST',
+        body: JSON.stringify({ paths, destDir, createDest }),
+      });
+      const movedCount = (res.moved || []).length;
+      const errCount = (res.errors || []).length;
+      showToast(`移动完成：成功 ${movedCount} 项${errCount ? `，失败 ${errCount} 项` : ''}`);
+      await refreshAfterFileOp(baseDir);
+    },
+  });
+}
+
+function openDeleteDialog(paths) {
+  const previewNames = paths.slice(0, 10).map((p) => escapeHtml(p.split(/[/\\]/).pop())).join('<br>');
+  const more = paths.length > 10 ? `<br>…等共 ${paths.length} 项` : '';
+  showModal({
+    title: `确认安全删除 ${paths.length} 个项目？`,
+    confirmText: '确认移入待删除 / 回收站',
+    danger: true,
+    bodyHtml: `
+      <div style="font-size:12px;color:var(--dim);margin-bottom:8px">
+        文件不会被永久销毁：本机有 <code>safe-rm</code> 时会移入同盘 <code>99_待删除/</code>，否则移入系统回收站/废纸篓。
+      </div>
+      <div class="modal-list">${previewNames}${more}</div>
+    `,
+    onConfirm: async () => {
+      const res = await apiFetch('/api/files/delete', {
+        method: 'POST',
+        body: JSON.stringify({ paths }),
+      });
+      showToast(res.message || `已安全移除 ${res.count || paths.length} 项`);
+      if (appState.currentFile?.path && paths.includes(appState.currentFile.path)) {
+        const dir = appState.currentFile.dir || appState.lastGallery?.dir;
+        if (dir) await returnToGallery(dir);
+        else { appState.currentFile = null; renderWelcome(); }
+      } else {
+        await refreshAfterFileOp(getParentDirPath(paths[0]));
+      }
+    },
+  });
+}
+
+function showContextMenu(x, y, ctx) {
+  closeContextMenu();
+  const { path, isDir } = ctx;
+  if (!path) return;
+
+  const name = path.split(/[/\\]/).pop() || path;
+  const parentDir = getParentDirPath(path);
+  const isImage = !isDir && /\.(png|jpe?g|webp|gif|svg|bmp|avif|ico)$/i.test(name);
+  const isBookmarked = appState.bookmarks.includes(path);
+  const inMultiSel = appState.currentFile?.kind === 'dir' && appState.gallery.selected.length > 1 && appState.gallery.selected.includes(path);
+  const targetPaths = inMultiSel ? [...appState.gallery.selected] : [path];
+  const countSuffix = inMultiSel ? ` (${targetPaths.length} 项)` : '';
+
+  const menu = document.createElement('div');
+  menu.className = 'ctx-menu';
+
+  const entries = [
+    {
+      label: isDir ? '打开文件夹画廊' : '打开预览',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      action: () => isDir ? loadDir(path, { showGallery: true }) : openTarget(path),
+    },
+    {
+      label: '用系统默认应用打开',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+      action: () => apiFetch('/api/open-external', { method: 'POST', body: JSON.stringify({ path, reveal: false }) }),
+    },
+    {
+      label: '在访达 / 文件管理器中显示',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      action: () => apiFetch('/api/open-external', { method: 'POST', body: JSON.stringify({ path, reveal: true }) }),
+    },
+  ];
+
+  if (!isDir && parentDir) {
+    entries.push({
+      label: '跳转到所在目录',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>`,
+      action: () => {
+        appState.lastViewedPath = path;
+        loadDir(parentDir, { showGallery: true, recursive: false, restoreScroll: false });
+      },
+    });
+  }
+
+  entries.push({ sep: true });
+
+  entries.push(
+    {
+      label: '复制完整路径',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      action: () => {
+        navigator.clipboard?.writeText(path);
+        showToast('已复制完整路径');
+      },
+    },
+    {
+      label: '复制文件名',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      action: () => {
+        navigator.clipboard?.writeText(name);
+        showToast(`已复制：${name}`);
+      },
+    },
+  );
+
+  if (isImage) {
+    const otherSelImg = appState.currentFile?.kind === 'dir'
+      ? appState.gallery.selected.find((p) => p !== path && /\.(png|jpe?g|webp|gif|svg|bmp|avif|ico)$/i.test(p))
+      : (appState.currentFile?.kind === 'image' && appState.currentFile.path !== path ? appState.currentFile.path : '');
+    if (otherSelImg) {
+      entries.push({
+        label: '与当前/已选图片对比',
+        icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
+        action: () => openTarget(otherSelImg, path),
+      });
+    }
+  }
+
+  entries.push({
+    label: isBookmarked ? '取消收藏' : '加入收藏',
+    icon: `<svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    action: async () => {
+      const data = await apiFetch('/api/bookmark', { method: 'POST', body: JSON.stringify({ path }) });
+      appState.bookmarks = data.bookmarks || [];
+      updateBookmarkIcon();
+      if (appState.sidebarTab === 'bookmarks') renderSidebarList();
+      showToast(isBookmarked ? '已取消收藏' : '已加入收藏');
+    },
+  });
+
+  entries.push({ sep: true });
+
+  entries.push({
+    label: '重命名…',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    action: () => openRenameDialog(path),
+  });
+
+  if (!isDir && !inMultiSel) {
+    entries.push({
+      label: '创建副本',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/><line x1="15.5" y1="12.5" x2="15.5" y2="18.5"/><line x1="12.5" y1="15.5" x2="18.5" y2="15.5"/></svg>`,
+      action: async () => {
+        const res = await apiFetch('/api/files/duplicate', { method: 'POST', body: JSON.stringify({ path }) });
+        showToast(`已创建副本：${res.name || ''}`);
+        await refreshAfterFileOp(parentDir);
+      },
+    });
+  }
+
+  entries.push({
+    label: `移动到…${countSuffix}`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 16 15 12 19"/><line x1="8" y1="15" x2="16" y2="15"/></svg>`,
+    action: () => openMoveDialog(targetPaths, appState.currentFile?.kind === 'dir' ? appState.currentFile.path : parentDir),
+  });
+
+  entries.push({ sep: true });
+
+  entries.push({
+    label: `移入待删除 / 废纸篓${countSuffix}`,
+    danger: true,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
+    action: () => openDeleteDialog(targetPaths),
+  });
+
+  for (const item of entries) {
+    if (item.sep) {
+      const sep = document.createElement('div');
+      sep.className = 'ctx-sep';
+      menu.appendChild(sep);
+      continue;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ctx-item${item.danger ? ' danger' : ''}`;
+    btn.innerHTML = `${item.icon || ''}<span class="ctx-label">${escapeHtml(item.label)}</span>`;
+    btn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      closeContextMenu();
+      Promise.resolve(item.action()).catch((err) => showToast(`操作失败: ${err.message}`, 3500));
+    });
+    menu.appendChild(btn);
+  }
+
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+  document.body.appendChild(menu);
+  activeCtxMenu = menu;
+
+  // Keep menu inside viewport bounds
+  const rect = menu.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let finalX = x;
+  let finalY = y;
+  if (x + rect.width > vw - 8) finalX = Math.max(8, x - rect.width);
+  if (y + rect.height > vh - 8) finalY = Math.max(8, vh - rect.height - 8);
+  menu.style.left = `${finalX}px`;
+  menu.style.top = `${finalY}px`;
+}
+
+document.addEventListener('contextmenu', (e) => {
+  const target = e.target.closest(
+    '[data-selectable-path], [data-sub-dir], .file-item[data-path], .recent-tile[data-open-file], .home-row[data-open-dir], .home-row[data-recent-dir], .audio-track[data-track-path], .film-item[data-film-path]'
+  );
+  if (!target) {
+    closeContextMenu();
+    return;
+  }
+  e.preventDefault();
+  let path = '';
+  let isDir = false;
+  if (target.dataset.selectablePath) {
+    path = target.dataset.selectablePath;
+    isDir = false;
+  } else if (target.dataset.subDir) {
+    path = target.dataset.subDir;
+    isDir = true;
+  } else if (target.dataset.path) {
+    path = target.dataset.path;
+    isDir = target.dataset.dir === '1';
+  } else if (target.dataset.openFile) {
+    path = target.dataset.openFile;
+    isDir = false;
+  } else if (target.dataset.openDir) {
+    path = target.dataset.openDir;
+    isDir = true;
+  } else if (target.dataset.recentDir) {
+    path = target.dataset.recentDir;
+    isDir = true;
+  } else if (target.dataset.trackPath) {
+    path = target.dataset.trackPath;
+    isDir = false;
+  } else if (target.dataset.filmPath) {
+    path = target.dataset.filmPath;
+    isDir = false;
+  }
+  if (path) showContextMenu(e.clientX, e.clientY, { path, isDir });
+});
+
+document.addEventListener('mousedown', (e) => {
+  if (activeCtxMenu && !activeCtxMenu.contains(e.target)) closeContextMenu();
+});
+window.addEventListener('blur', closeContextMenu);
+window.addEventListener('scroll', closeContextMenu, true);
+
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activeCtxMenu) {
+    e.preventDefault();
+    closeContextMenu();
+    return;
+  }
   const modal = document.querySelector('.modal-backdrop');
   if (modal) {
     if (e.key === 'Escape') {

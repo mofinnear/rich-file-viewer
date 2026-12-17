@@ -625,4 +625,24 @@ app.api('/api/files/rename', (data) => {
   return { ok: true, from: src, to: dst };
 }, 'POST');
 
+app.api('/api/files/duplicate', (data) => {
+  const src = normalizeUserPath(data.path);
+  if (!src || !existsSync(src)) {
+    return new Response(JSON.stringify({ error: '源文件不存在' }), {
+      status: 404,
+      contentType: 'application/json',
+    });
+  }
+  const st = statSync(src);
+  if (!st.isFile()) {
+    return new Response(JSON.stringify({ error: '暂仅支持复制单个文件副本' }), {
+      status: 400,
+      contentType: 'application/json',
+    });
+  }
+  const dst = uniqueDestPath(dirname(src), basename(src));
+  copyFileSync(src, dst);
+  return { ok: true, from: src, to: dst, name: basename(dst) };
+}, 'POST');
+
 app.run();
