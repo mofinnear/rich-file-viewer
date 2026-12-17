@@ -56,21 +56,42 @@
     padding: 4px 8px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
     white-space: nowrap;
-    transition: background-color .14s ease, border-color .14s ease;
+    font-size: 12px;
+    transition: background-color .14s ease, border-color .14s ease, color .14s ease;
   }
-  button:hover { background: var(--surface-2); }
-  button.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
-  button.btn-outline { border-color: var(--line); background: var(--surface); }
-  button.btn-outline:hover { background: var(--surface-2); }
-  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button:hover:not(:disabled) { background: var(--surface-2); }
+  button.active {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    color: var(--accent);
+  }
+  button.btn-outline {
+    border-color: color-mix(in srgb, var(--line) 75%, transparent);
+    background: color-mix(in srgb, var(--fg) 3%, transparent);
+  }
+  button.btn-outline:hover:not(:disabled) { background: var(--surface-2); }
+  button.icon-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+    color: var(--dim);
+  }
+  button.icon-btn:hover:not(:disabled) { color: var(--fg); background: var(--surface-2); }
+  button.icon-btn.active { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+  button.icon-btn svg, button svg { width: 15px; height: 15px; flex-shrink: 0; }
+  button:disabled { opacity: 0.34; cursor: not-allowed; }
   input[type="text"], input[type="search"], select {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
     border-radius: 6px;
     padding: 4px 8px;
     outline: none;
+    font-size: 12px;
+    transition: border-color .14s ease;
   }
   input[type="text"]:focus, input[type="search"]:focus, select:focus {
     border-color: var(--accent);
@@ -80,8 +101,8 @@
   .topbar {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
+    gap: 5px;
+    padding: 6px 10px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
     flex-shrink: 0;
@@ -89,20 +110,78 @@
   .path-form {
     flex: 1;
     display: flex;
-    gap: 4px;
-    min-width: 120px;
+    align-items: center;
+    min-width: 100px;
+    height: 28px;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+    border-radius: 7px;
+    padding: 0 4px 0 9px;
+    transition: border-color .14s ease;
   }
+  .path-form:focus-within { border-color: var(--accent); }
   .path-form input {
     flex: 1;
     min-width: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11.5px;
+    color: var(--fg);
   }
+  .path-form .star-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 5px;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .path-form .star-btn.active { color: var(--warn); background: transparent; border-color: transparent; }
   .topbar-actions {
     display: flex;
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
+  }
+  .back-btn {
+    height: 28px;
+    padding: 0 7px;
+    color: var(--dim);
+  }
+  .back-btn:hover:not(:disabled) { color: var(--fg); }
+  .back-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  /* Segmented Control */
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .seg-group button {
+    padding: 2px 8px;
+    height: 22px;
+    border-radius: 5px;
+    border: none;
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+  .seg-group button:hover { color: var(--fg); background: transparent; }
+  .seg-group button.active {
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    font-weight: 500;
   }
 
   /* Main Layout */
@@ -113,9 +192,9 @@
     position: relative;
   }
   .sidebar {
-    width: 260px;
-    min-width: 220px;
-    max-width: 42vw;
+    width: 248px;
+    min-width: 210px;
+    max-width: 40vw;
     border-right: 1px solid var(--line);
     background: var(--surface);
     display: flex;
@@ -126,48 +205,67 @@
   .sidebar.hidden { display: none; }
   .sidebar-tabs {
     display: flex;
-    border-bottom: 1px solid var(--line);
-    padding: 4px 6px;
-    gap: 4px;
+    margin: 7px 8px 4px;
+    padding: 2px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    gap: 2px;
   }
-  .sidebar-tabs button { flex: 1; justify-content: center; font-size: 12px; padding: 4px; }
+  .sidebar-tabs button {
+    flex: 1;
+    justify-content: center;
+    font-size: 11.5px;
+    padding: 3px 4px;
+    border-radius: 5px;
+    border: none;
+    color: var(--dim);
+  }
+  .sidebar-tabs button.active {
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    font-weight: 500;
+  }
   .sidebar-controls {
-    padding: 6px;
+    padding: 4px 8px 7px;
     border-bottom: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
   .sidebar-row { display: flex; gap: 4px; align-items: center; }
-  .sidebar-row select, .sidebar-row input { flex: 1; min-width: 0; font-size: 12px; }
+  .sidebar-row select, .sidebar-row input { flex: 1; min-width: 0; font-size: 11.5px; height: 26px; }
   .breadcrumb {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--dim);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: var(--mono);
+    padding: 0 2px;
   }
   .file-list {
     flex: 1;
     overflow-y: auto;
-    padding: 4px;
+    padding: 4px 6px;
   }
   .file-item {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 6px;
+    padding: 5px 8px;
     border-radius: 6px;
     cursor: pointer;
     user-select: none;
-    font-size: 12.5px;
+    font-size: 12px;
+    position: relative;
   }
   .file-item:hover { background: var(--surface-2); }
-  .file-item.selected { background: var(--accent-soft); color: var(--accent); }
-  .file-item .icon { width: 16px; text-align: center; flex-shrink: 0; opacity: 0.85; }
+  .file-item.selected { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .file-item .icon { width: 15px; text-align: center; flex-shrink: 0; opacity: 0.85; font-size: 12px; }
   .file-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-item .meta { font-size: 11px; color: var(--dim); flex-shrink: 0; }
+  .file-item .meta { font-size: 10.5px; color: var(--dim); flex-shrink: 0; }
 
   /* Viewer Stage */
   .stage {
@@ -179,8 +277,6 @@
     position: relative;
     background: var(--bg);
   }
-  body.canvas-fullscreen .sidebar { display: none !important; }
-  body.canvas-fullscreen .topbar-extra { display: none; }
 
   .drop-overlay {
     position: absolute;
@@ -203,23 +299,40 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    padding: 5px 8px;
-    border-bottom: 1px solid var(--line);
-    background: var(--surface);
+    gap: 5px;
+    padding: 5px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: color-mix(in srgb, var(--surface) 65%, var(--bg));
     flex-shrink: 0;
     font-size: 12px;
   }
-  .sub-toolbar .spacer { flex: 1; }
-  .sub-toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; }
+  .sub-toolbar .spacer { flex: 1; min-width: 4px; }
+  .sub-toolbar .sep { width: 1px; height: 14px; background: var(--line); margin: 0 2px; }
+  .sub-toolbar .search-mini {
+    height: 26px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+    font-size: 12px;
+    min-width: 100px;
+    flex: 1;
+    max-width: 210px;
+  }
+  .sub-toolbar .count-pill {
+    font-size: 11.5px;
+    color: var(--dim);
+    padding: 2px 6px;
+    font-family: var(--mono);
+  }
   .status-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 10px;
-    border-top: 1px solid var(--line);
+    padding: 3px 10px;
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
     background: var(--surface);
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--dim);
     flex-shrink: 0;
   }
@@ -801,17 +914,14 @@
   .size-slider-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 7px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--bg);
+    gap: 4px;
+    padding: 0 4px;
     font-size: 11px;
     color: var(--dim);
     flex-shrink: 0;
   }
   .size-slider {
-    width: 82px;
+    width: 68px;
     accent-color: var(--accent);
     cursor: pointer;
     margin: 0;
@@ -1068,17 +1178,24 @@
 <body>
 
 <div class="topbar">
-  <button id="btnBack" class="btn-outline" title="返回画廊 / 上一级 (Esc)" disabled>← 返回</button>
-  <button id="btnToggleSidebar" class="btn-outline" title="展开/收起文件栏">目录</button>
+  <button id="btnBack" class="back-btn" title="返回 (Esc)" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    <span id="btnBackLabel">返回</span>
+  </button>
+  <button id="btnToggleSidebar" class="icon-btn" title="展开 / 收起左侧目录栏">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  </button>
   <form class="path-form" id="pathForm">
-    <input id="pathInput" type="text" placeholder="输入绝对路径或 file:// 链接，或直接拖入文件...">
-    <button type="submit" class="btn-outline">打开</button>
+    <input id="pathInput" type="text" spellcheck="false" autocomplete="off" placeholder="输入路径或 file:// 链接后回车，或直接拖入文件...">
+    <button type="button" id="btnBookmark" class="star-btn" title="收藏当前文件或目录">☆</button>
   </form>
   <div class="topbar-actions">
-    <button id="btnBookmark" class="btn-outline topbar-extra" title="收藏当前文件">☆</button>
-    <button id="btnOpenExt" class="btn-outline topbar-extra" title="用系统默认应用打开">系统打开</button>
-    <button id="btnReveal" class="btn-outline topbar-extra" title="在系统文件管理器中显示">定位目录</button>
-    <button id="btnFullscreen" class="btn-outline" title="全屏画布（隐藏侧栏与辅助按钮）">全屏画布</button>
+    <button id="btnOpenExt" class="icon-btn" title="用系统默认应用打开">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </button>
+    <button id="btnReveal" class="icon-btn" title="在系统文件管理器中显示">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    </button>
   </div>
 </div>
 
@@ -1221,13 +1338,13 @@ const appState = {
 const els = {
   sidebar: document.getElementById('sidebar'),
   btnBack: document.getElementById('btnBack'),
+  btnBackLabel: document.getElementById('btnBackLabel'),
   btnToggleSidebar: document.getElementById('btnToggleSidebar'),
   pathForm: document.getElementById('pathForm'),
   pathInput: document.getElementById('pathInput'),
   btnBookmark: document.getElementById('btnBookmark'),
   btnOpenExt: document.getElementById('btnOpenExt'),
   btnReveal: document.getElementById('btnReveal'),
-  btnFullscreen: document.getElementById('btnFullscreen'),
   rootSelect: document.getElementById('rootSelect'),
   btnParentDir: document.getElementById('btnParentDir'),
   dirBreadcrumb: document.getElementById('dirBreadcrumb'),
@@ -1240,6 +1357,8 @@ const els = {
 
 if (window.innerWidth < 760) {
   els.sidebar.classList.add('hidden');
+} else {
+  els.btnToggleSidebar.classList.add('active');
 }
 
 els.btnBack.addEventListener('click', () => {
@@ -1263,14 +1382,8 @@ els.btnBack.addEventListener('click', () => {
 });
 
 els.btnToggleSidebar.addEventListener('click', () => {
-  document.body.classList.remove('canvas-fullscreen');
-  els.btnFullscreen.classList.remove('active');
-  els.sidebar.classList.toggle('hidden');
-});
-
-els.btnFullscreen.addEventListener('click', () => {
-  const on = document.body.classList.toggle('canvas-fullscreen');
-  els.btnFullscreen.classList.toggle('active', on);
+  const isHidden = els.sidebar.classList.toggle('hidden');
+  els.btnToggleSidebar.classList.toggle('active', !isHidden);
 });
 
 els.pathForm.addEventListener('submit', (e) => {
@@ -1511,15 +1624,18 @@ function updateBackButton() {
   if (!f) {
     els.btnBack.disabled = true;
     els.btnBack.classList.remove('active');
+    els.btnBackLabel.textContent = '';
     els.btnBack.title = '返回';
     return;
   }
   els.btnBack.disabled = false;
   if (f.kind === 'dir') {
     els.btnBack.classList.remove('active');
+    els.btnBackLabel.textContent = f.parent ? '上一级' : '首页';
     els.btnBack.title = f.parent ? '返回上一级目录' : '返回首页';
   } else {
     els.btnBack.classList.add('active');
+    els.btnBackLabel.textContent = '返回';
     els.btnBack.title = (f.dir || appState.lastGallery?.dir) ? '返回画廊 (Esc)' : '返回首页 (Esc)';
   }
 }
@@ -1645,27 +1761,36 @@ function renderFolderGallery(dirObj) {
 
   const g = appState.gallery;
   if (!Number.isFinite(g.sizePx)) g.sizePx = 165;
-  if (g.filter === 'audio' && allAudios.length === 0) g.filter = 'all';
+  const availableTypes = [];
+  if (allImgs.length > 0) availableTypes.push({ id: 'image', label: `图片 ${allImgs.length}` });
+  if (allAudios.length > 0) availableTypes.push({ id: 'audio', label: `音频 ${allAudios.length}` });
+  if (allOthers.length > 0) availableTypes.push({ id: 'doc', label: `文档 ${allOthers.length}` });
+  if (!dirObj.recursive && allDirs.length > 0) availableTypes.push({ id: 'dir', label: `目录 ${allDirs.length}` });
+  if (g.filter !== 'all' && !availableTypes.some((t) => t.id === g.filter)) g.filter = 'all';
+
+  const filterHtml = availableTypes.length > 1
+    ? `<div class="seg-group">
+        <button class="${g.filter === 'all' ? 'active' : ''}" data-fg-filter="all">全部 ${items.length}</button>
+        ${availableTypes.map((t) => `<button class="${g.filter === t.id ? 'active' : ''}" data-fg-filter="${t.id}">${t.label}</button>`).join('')}
+      </div>`
+    : `<span class="count-pill">${availableTypes[0] ? availableTypes[0].label : `共 ${items.length} 项`}</span>`;
 
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
   toolbar.innerHTML = `
-    <button id="fgUp" class="btn-outline" ${dirObj.parent ? '' : 'disabled'} title="返回上一级文件夹">↑ 上一级</button>
-    <button id="fgFlatten" class="btn-outline ${dirObj.recursive ? 'active' : ''}" title="穿透所有子文件夹，平铺显示全部图片与文件">穿透子目录</button>
+    <button id="fgFlatten" class="${dirObj.recursive ? 'active' : ''}" title="穿透所有子文件夹，平铺显示全部图片、音频与文档">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span>穿透</span>
+    </button>
     <span class="sep"></span>
-    <button class="btn-outline ${g.filter === 'all' ? 'active' : ''}" data-fg-filter="all">全部 (${items.length})</button>
-    <button class="btn-outline ${g.filter === 'image' ? 'active' : ''}" data-fg-filter="image">图片 (${allImgs.length})</button>
-    ${allAudios.length ? `<button class="btn-outline ${g.filter === 'audio' ? 'active' : ''}" data-fg-filter="audio">音频 (${allAudios.length})</button>` : ''}
-    <button class="btn-outline ${g.filter === 'doc' ? 'active' : ''}" data-fg-filter="doc">文档/其他 (${allOthers.length})</button>
-    ${dirObj.recursive ? '' : `<button class="btn-outline ${g.filter === 'dir' ? 'active' : ''}" data-fg-filter="dir">文件夹 (${allDirs.length})</button>`}
-    <input id="fgSearch" type="search" placeholder="筛选文件名或子目录..." value="${escapeHtml(g.query)}" style="min-width:120px;flex:1;max-width:220px">
+    ${filterHtml}
+    <input id="fgSearch" class="search-mini" type="search" spellcheck="false" placeholder="筛选..." value="${escapeHtml(g.query)}">
     <span class="spacer"></span>
-    <button id="fgSelectAllTop" class="btn-outline" title="选中当前筛选出的全部文件">全选</button>
-    <label class="size-slider-wrap" title="拖动调节缩略图大小">
-      <span>小</span>
+    <button id="fgSelectAllTop" title="选中当前筛选出的全部文件 (⌘A)">全选</button>
+    ${allImgs.length > 0 ? `<label class="size-slider-wrap" title="拖动调节缩略图大小">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
       <input id="fgSizeSlider" class="size-slider" type="range" min="90" max="360" step="5" value="${g.sizePx}">
-      <span>大</span>
-    </label>
+    </label>` : ''}
   `;
   els.stage.appendChild(toolbar);
 
@@ -2012,9 +2137,6 @@ function renderFolderGallery(dirObj) {
   });
   observer.observe(els.stage, { childList: true });
 
-  toolbar.querySelector('#fgUp').addEventListener('click', () => {
-    if (dirObj.parent) loadDir(dirObj.parent, { showGallery: true });
-  });
   toolbar.querySelector('#fgFlatten').addEventListener('click', () => {
     const next = !dirObj.recursive;
     if (next && g.filter === 'dir') g.filter = 'all';
@@ -2027,7 +2149,7 @@ function renderFolderGallery(dirObj) {
       paintGallery();
     });
   });
-  toolbar.querySelector('#fgSizeSlider').addEventListener('input', (e) => {
+  toolbar.querySelector('#fgSizeSlider')?.addEventListener('input', (e) => {
     const px = Number(e.target.value) || 165;
     g.sizePx = px;
     scroll.querySelectorAll('.thumb-grid').forEach((grid) => {
@@ -2218,23 +2340,22 @@ function renderImageViewer(file) {
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
   toolbar.innerHTML = `
-    ${(file.dir || appState.lastGallery?.dir) ? `<button id="ivGallery" class="btn-outline active" title="返回文件夹画廊 (Esc)">← 返回画廊</button><span class="sep"></span>` : `<button id="ivGallery" class="btn-outline active" title="返回首页 (Esc)">← 返回</button><span class="sep"></span>`}
-    <button id="ivFit" class="btn-outline">适应</button>
-    <button id="iv100" class="btn-outline">1:1</button>
-    <button id="ivOut" class="btn-outline">-</button>
-    <span id="ivZoomLabel" style="min-width:46px;text-align:center;font-family:var(--mono)">100%</span>
-    <button id="ivIn" class="btn-outline">+</button>
+    <button id="ivFit">适应</button>
+    <button id="iv100">1:1</button>
+    <button id="ivOut" title="缩小">−</button>
+    <span id="ivZoomLabel" style="min-width:42px;text-align:center;font-family:var(--mono);color:var(--dim)">100%</span>
+    <button id="ivIn" title="放大">+</button>
     <span class="sep"></span>
-    <button id="ivRotL" class="btn-outline" title="左旋90°">↺</button>
-    <button id="ivRotR" class="btn-outline" title="右旋90°">↻</button>
-    <button id="ivFlip" class="btn-outline" title="水平镜像">⇄</button>
-    <button id="ivBg" class="btn-outline" title="切换背景">背景</button>
-    <button id="ivPix" class="btn-outline ${v.pixelated ? 'active' : ''}" title="像素锐利模式">像素</button>
+    <button id="ivRotL" title="左旋90°">↺</button>
+    <button id="ivRotR" title="右旋90°">↻</button>
+    <button id="ivFlip" title="水平镜像">⇄</button>
+    <button id="ivBg" title="切换背景">背景</button>
+    <button id="ivPix" class="${v.pixelated ? 'active' : ''}" title="像素锐利模式">像素</button>
     <span class="sep"></span>
-    <button id="ivPrev" class="btn-outline" ${prevSib ? '' : 'disabled'} title="上一张 (←)">←</button>
-    <button id="ivNext" class="btn-outline" ${nextSib ? '' : 'disabled'} title="下一张 (→)">→</button>
-    ${appState.siblings.length > 1 ? `<button id="ivFilm" class="btn-outline ${appState.filmstripOpen ? 'active' : ''}" title="显示/隐藏底部缩略图条">胶片</button>` : ''}
-    <span class="sep"></span>
+    <button id="ivPrev" ${prevSib ? '' : 'disabled'} title="上一张 (←)">←</button>
+    <button id="ivNext" ${nextSib ? '' : 'disabled'} title="下一张 (→)">→</button>
+    ${appState.siblings.length > 1 ? `<button id="ivFilm" class="${appState.filmstripOpen ? 'active' : ''}" title="显示/隐藏底部缩略图条">胶片</button>` : ''}
+    <span class="spacer"></span>
     <button id="ivCompare" class="btn-outline ${appState.compare.enabled ? 'active' : ''}">双图对比</button>
   `;
   els.stage.appendChild(toolbar);
@@ -3112,18 +3233,16 @@ function renderAudioViewer(file) {
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
   toolbar.innerHTML = `
-    <button id="auBack" class="btn-outline active" title="返回画廊 (Esc)">${(file.dir || appState.lastGallery?.dir) ? '← 返回画廊' : '← 返回'}</button>
-    <span class="sep"></span>
-    <button id="auPrev" class="btn-outline" ${prevTrack ? '' : 'disabled'} title="上一首">⏮ 上一首</button>
-    <button id="auNext" class="btn-outline" ${nextTrack ? '' : 'disabled'} title="下一首">下一首 ⏭</button>
+    <button id="auPrev" ${prevTrack ? '' : 'disabled'} title="上一首">⏮ 上一首</button>
+    <button id="auNext" ${nextTrack ? '' : 'disabled'} title="下一首">下一首 ⏭</button>
     <span class="sep"></span>
     <select id="auRate" title="播放倍速">
       ${[0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => `<option value="${r}" ${appState.audioRate === r ? 'selected' : ''}>${r}×</option>`).join('')}
     </select>
-    <button id="auLoop" class="btn-outline ${appState.audioLoop ? 'active' : ''}" title="单曲循环">循环</button>
-    ${list.length > 1 ? `<button id="auAutoNext" class="btn-outline ${appState.audioAutoNext ? 'active' : ''}" title="播完自动下一首">连播</button>` : ''}
+    <button id="auLoop" class="${appState.audioLoop ? 'active' : ''}" title="单曲循环">循环</button>
+    ${list.length > 1 ? `<button id="auAutoNext" class="${appState.audioAutoNext ? 'active' : ''}" title="播完自动下一首">连播</button>` : ''}
     <span class="spacer"></span>
-    <span style="color:var(--dim);font-size:11.5px">Space 播放/暂停 · ←/→ ±5秒</span>
+    <span style="color:var(--dim);font-size:11px">Space 播放 · ←/→ ±5s</span>
   `;
   els.stage.appendChild(toolbar);
 
@@ -3399,10 +3518,6 @@ function renderAudioViewer(file) {
     stageWrap.querySelector('#auMute').textContent = audio.muted ? '🔇' : '🔊';
   });
 
-  toolbar.querySelector('#auBack').addEventListener('click', () => {
-    if (file.dir || appState.lastGallery?.dir) returnToGallery(file.dir);
-    else { appState.currentFile = null; renderWelcome(); }
-  });
   if (prevTrack) toolbar.querySelector('#auPrev').addEventListener('click', () => openTarget(prevTrack.path));
   if (nextTrack) toolbar.querySelector('#auNext').addEventListener('click', () => openTarget(nextTrack.path));
   toolbar.querySelector('#auRate').addEventListener('change', (e) => {
