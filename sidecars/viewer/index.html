@@ -338,25 +338,151 @@
   }
   .status-bar .spacer { flex: 1; }
 
-  /* Welcome */
+  /* Welcome / Home */
   .welcome {
     flex: 1;
     overflow: auto;
-    padding: 24px 20px;
+    padding: 18px 20px 28px;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    max-width: 680px;
+    max-width: 660px;
     margin: 0 auto;
     width: 100%;
   }
-  .welcome-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 14px 16px;
+  .home-drop-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px dashed color-mix(in srgb, var(--line) 90%, transparent);
+    border-radius: 9px;
+    color: var(--dim);
+    font-size: 12px;
   }
-  .welcome-card h3 { margin: 0 0 8px; font-size: 14px; }
+  .home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .home-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .home-section-head button {
+    font-size: 11px;
+    color: var(--dim);
+    padding: 2px 6px;
+  }
+  .home-list {
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .home-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+    transition: background-color .12s ease;
+  }
+  .home-row:last-child { border-bottom: none; }
+  .home-row:hover { background: var(--surface-2); }
+  .home-row svg { width: 15px; height: 15px; color: var(--dim); flex-shrink: 0; }
+  .home-row:hover svg { color: var(--accent); }
+  .home-row .row-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-row .row-sub {
+    font-size: 11px;
+    color: var(--dim);
+    font-family: var(--mono);
+    flex-shrink: 0;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-row .row-chev {
+    color: var(--dim);
+    opacity: 0.55;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .recent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .recent-tile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 9px;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: 9px;
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color .12s ease, background-color .12s ease;
+  }
+  .recent-tile:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+    background: var(--surface-2);
+  }
+  .recent-thumb {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--dim);
+  }
+  .recent-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .recent-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .recent-name {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .recent-dir {
+    font-size: 10.5px;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
     padding: 5px 10px;
@@ -1083,27 +1209,62 @@
   .audio-track .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .audio-track .size { font-size: 11px; color: var(--dim); flex-shrink: 0; }
 
+  .audio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
   .audio-gallery-card {
     position: relative;
     display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 9px;
-    border: 1px solid var(--line);
-    border-radius: 7px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: 9px;
     background: var(--surface);
     cursor: pointer;
-    font-size: 12px;
-    overflow: hidden;
+    font-size: 12.5px;
+    transition: border-color .14s ease, background-color .14s ease;
   }
-  .audio-gallery-card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .audio-gallery-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--surface-2); }
   .audio-gallery-card.cmp-selected { border-color: var(--accent); background: var(--accent-soft); }
-  .audio-gallery-card.playing { border-color: var(--accent); }
-  .audio-gallery-card .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .audio-gallery-card .size { color: var(--dim); font-size: 11px; flex-shrink: 0; }
+  .audio-gallery-card.playing {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+  .audio-row-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .audio-row-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .audio-gallery-card .name {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--fg);
+    white-space: normal;
+    word-break: break-word;
+  }
+  .audio-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--dim);
+    font-family: var(--mono);
+  }
   .audio-gallery-card .other-check {
     width: 18px;
     height: 18px;
+    margin-top: 3px;
     padding: 0;
     justify-content: center;
     border-radius: 4px;
@@ -1119,8 +1280,8 @@
     font-weight: 700;
   }
   .audio-mini-play {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     justify-content: center;
     border-radius: 999px;
@@ -1134,14 +1295,36 @@
     border-color: var(--accent);
     color: #fff;
   }
+  .audio-inline-player {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding-left: 64px;
+  }
+  .audio-gallery-card.playing .audio-inline-player { display: flex; }
+  .audio-inline-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--dim) 25%, transparent);
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
   .audio-mini-prog {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 2.5px;
+    height: 100%;
     width: 0%;
     background: var(--accent);
+    border-radius: 999px;
     pointer-events: none;
+  }
+  .audio-inline-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    min-width: 78px;
+    text-align: right;
+    flex-shrink: 0;
   }
 
   .filmstrip {
@@ -1645,24 +1828,60 @@ function renderWelcome() {
   updateBackButton();
   const wrap = document.createElement('div');
   wrap.className = 'welcome';
-  const rootsHtml = (appState.workspaceRoots.length ? appState.workspaceRoots : [appState.homeDir]).filter(Boolean)
-    .map((r) => `<span class="chip" data-open-dir="${escapeHtml(r)}">📁 ${escapeHtml(r)}</span>`).join('');
-  const recentHtml = appState.recent.slice(0, 10)
-    .map((p) => `<span class="chip" data-open-file="${escapeHtml(p)}" title="${escapeHtml(p)}">${escapeHtml(p.split('/').pop())}</span>`).join('');
+  const folderSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+  const fileSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+  const audioSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+
+  const roots = (appState.workspaceRoots.length ? appState.workspaceRoots : [appState.homeDir]).filter(Boolean);
+  const rootsHtml = roots.map((r) => {
+    const label = r.split(/[/\\]/).filter(Boolean).pop() || r;
+    return `<div class="home-row" data-open-dir="${escapeHtml(r)}" title="${escapeHtml(r)}">
+      ${folderSvg}
+      <span class="row-title">${escapeHtml(label)}</span>
+      <span class="row-sub">${escapeHtml(r)}</span>
+      <span class="row-chev">›</span>
+    </div>`;
+  }).join('');
+
+  const recentItems = appState.recent.slice(0, 8);
+  const recentHtml = recentItems.map((p) => {
+    const parts = p.split(/[/\\]/);
+    const name = parts.pop() || p;
+    const parentName = parts.pop() || '';
+    const isImg = /\.(png|jpe?g|webp|gif|svg|bmp|avif|ico)$/i.test(name);
+    const isAudio = /\.(mp3|wav|ogg|m4a|flac|aac|opus|aiff|aif|weba)$/i.test(name);
+    const thumb = isImg
+      ? `<img loading="lazy" decoding="async" src="/api/raw?path=${encodeURIComponent(p)}" alt="">`
+      : (isAudio ? audioSvg : fileSvg);
+    return `<div class="recent-tile" data-open-file="${escapeHtml(p)}" title="${escapeHtml(p)}">
+      <div class="recent-thumb">${thumb}</div>
+      <div class="recent-info">
+        <span class="recent-name">${escapeHtml(name)}</span>
+        <span class="recent-dir">${escapeHtml(parentName)}</span>
+      </div>
+    </div>`;
+  }).join('');
 
   wrap.innerHTML = `
-    <div class="welcome-card">
-      <h3>增强文件预览</h3>
-      <p style="margin:0;color:var(--dim)">
-        支持图片滚轮缩放/拖拽/双图卷帘对比、Excel(XLSX)/CSV 筛选排序、PDF 内嵌阅读、DOCX/Markdown/JSON/代码查看。
-      </p>
-      <p style="margin:8px 0 0;color:var(--dim)">
-        提示：可以在顶部输入路径、点击左上角「目录」浏览工作区，或直接把文件拖到这里。
-      </p>
+    <div class="home-drop-hint">
+      <span>拖入任意本地文件即可预览，或从下方进入目录画廊</span>
+      <span style="opacity:0.7">图片 · 音频 · 表格 · PDF · 文档</span>
     </div>
-    ${rootsHtml ? `<div class="welcome-card"><h3>快速进入工作区</h3><div class="chip-grid">${rootsHtml}</div></div>` : ''}
-    <div class="welcome-card" id="recentDirsCard" style="display:none"><h3>最新目录（点击直接看画廊）</h3><div class="chip-grid" id="recentDirsGrid"></div></div>
-    ${recentHtml ? `<div class="welcome-card"><h3>最近打开</h3><div class="chip-grid">${recentHtml}</div></div>` : ''}
+    ${rootsHtml ? `<div class="home-section">
+      <div class="home-section-head"><span>工作区</span></div>
+      <div class="home-list">${rootsHtml}</div>
+    </div>` : ''}
+    <div class="home-section" id="recentDirsCard" style="display:none">
+      <div class="home-section-head">
+        <span>最新目录</span>
+        <button id="recentDirsToggle" style="display:none">展开全部</button>
+      </div>
+      <div class="home-list" id="recentDirsGrid"></div>
+    </div>
+    ${recentHtml ? `<div class="home-section">
+      <div class="home-section-head"><span>最近打开</span></div>
+      <div class="recent-grid">${recentHtml}</div>
+    </div>` : ''}
   `;
   els.stage.appendChild(wrap);
   wrap.querySelectorAll('[data-open-dir]').forEach((c) => c.addEventListener('click', () => {
@@ -1676,14 +1895,40 @@ function renderWelcome() {
       const dirs = res.dirs || [];
       const card = wrap.querySelector('#recentDirsCard');
       const grid = wrap.querySelector('#recentDirsGrid');
+      const toggleBtn = wrap.querySelector('#recentDirsToggle');
       if (!card || !grid || dirs.length === 0) return;
-      grid.innerHTML = dirs.map((d) =>
-        `<span class="chip" data-recent-dir="${escapeHtml(d.path)}" title="${escapeHtml(d.path)}">🖼️ ${escapeHtml(d.name)}</span>`
-      ).join('');
-      card.style.display = 'block';
-      grid.querySelectorAll('[data-recent-dir]').forEach((c) => {
-        c.addEventListener('click', () => loadDir(c.dataset.recentDir, { showGallery: true }));
-      });
+
+      let expanded = false;
+      const paintDirs = () => {
+        const slice = expanded ? dirs : dirs.slice(0, 6);
+        grid.innerHTML = slice.map((d) => {
+          const segs = d.name.split('/');
+          const title = segs.length > 1 ? segs.slice(1).join('/') : d.name;
+          const group = segs.length > 1 ? segs[0] : '';
+          return `<div class="home-row" data-recent-dir="${escapeHtml(d.path)}" title="${escapeHtml(d.path)}">
+            ${folderSvg}
+            <span class="row-title">${escapeHtml(title)}</span>
+            ${group ? `<span class="row-sub">${escapeHtml(group)}</span>` : ''}
+            <span class="row-chev">›</span>
+          </div>`;
+        }).join('');
+        grid.querySelectorAll('[data-recent-dir]').forEach((c) => {
+          c.addEventListener('click', () => loadDir(c.dataset.recentDir, { showGallery: true }));
+        });
+        if (toggleBtn && dirs.length > 6) {
+          toggleBtn.style.display = 'inline-flex';
+          toggleBtn.textContent = expanded ? '收起' : `展开全部 (${dirs.length})`;
+        }
+      };
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          expanded = !expanded;
+          paintDirs();
+        });
+      }
+      card.style.display = 'flex';
+      paintDirs();
     }).catch(() => {});
   }
 }
@@ -1927,18 +2172,32 @@ function renderFolderGallery(dirObj) {
 
     if (showAudios.length > 0) {
       html += `<div class="gallery-section">
-        <div class="gallery-section-title">🎵 音频 (${showAudios.length}) · 点 ▶ 就地试听，点卡片进入波形播放器</div>
-        <div class="other-grid">
+        <div class="gallery-section-title">音频 (${showAudios.length}) · 点 ▶ 就地试听与拖动进度，点标题进入波形详情</div>
+        <div class="audio-list">
           ${showAudios.map((it) => {
             const isSel = selSet.has(it.path);
             const isPlaying = galleryPlayingPath === it.path;
-            return `<div class="audio-gallery-card ${isSel ? 'cmp-selected' : ''} ${isPlaying ? 'playing' : ''}" data-other-path="${escapeHtml(it.path)}" data-selectable-path="${escapeHtml(it.path)}" title="${escapeHtml(it.relDir ? it.relDir + '/' + it.name : it.name)} (${formatBytes(it.size)})">
-              <button type="button" class="other-check" data-pick-path="${escapeHtml(it.path)}" title="选中/取消选中">${isSel ? '✓' : ''}</button>
-              <button type="button" class="audio-mini-play ${isPlaying ? 'active' : ''}" data-quick-play="${escapeHtml(it.path)}" title="试听/暂停">${isPlaying ? '⏸' : '▶'}</button>
-              <span class="name">${escapeHtml(it.name)}</span>
-              ${it.relDir ? `<span class="other-rel" title="${escapeHtml(it.relDir)}">${escapeHtml(it.relDir)}</span>` : ''}
-              <span class="size">${formatBytes(it.size)}</span>
-              <div class="audio-mini-prog"></div>
+            const extLabel = (it.name.split('.').pop() || '').toUpperCase();
+            return `<div class="audio-gallery-card ${isSel ? 'cmp-selected' : ''} ${isPlaying ? 'playing' : ''}" data-other-path="${escapeHtml(it.path)}" data-selectable-path="${escapeHtml(it.path)}" title="${escapeHtml(it.relDir ? it.relDir + '/' + it.name : it.name)}">
+              <div class="audio-row-top">
+                <button type="button" class="other-check" data-pick-path="${escapeHtml(it.path)}" title="选中/取消选中">${isSel ? '✓' : ''}</button>
+                <button type="button" class="audio-mini-play ${isPlaying ? 'active' : ''}" data-quick-play="${escapeHtml(it.path)}" title="就地试听 / 暂停">${isPlaying ? '⏸' : '▶'}</button>
+                <div class="audio-row-body">
+                  <div class="name">${escapeHtml(it.name)}</div>
+                  <div class="audio-row-meta">
+                    <span>${escapeHtml(extLabel)}</span>
+                    <span>·</span>
+                    <span>${formatBytes(it.size)}</span>
+                    ${it.relDir ? `<span>·</span><span>${escapeHtml(it.relDir)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="audio-inline-player">
+                <div class="audio-inline-bar" data-inline-seek="1" title="点击跳转进度">
+                  <div class="audio-mini-prog"></div>
+                </div>
+                <span class="audio-inline-time">00:00 / 00:00</span>
+              </div>
             </div>`;
           }).join('')}
         </div>
@@ -1988,8 +2247,18 @@ function renderFolderGallery(dirObj) {
       });
     });
 
+    scroll.querySelectorAll('[data-inline-seek]').forEach((bar) => {
+      bar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!galleryPreviewAudio || !galleryPreviewAudio.duration) return;
+        const rect = bar.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        galleryPreviewAudio.currentTime = ratio * galleryPreviewAudio.duration;
+      });
+    });
+
     scroll.querySelectorAll('[data-quick-play]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const p = btn.dataset.quickPlay;
         const card = btn.closest('.audio-gallery-card');
@@ -1998,7 +2267,7 @@ function renderFolderGallery(dirObj) {
           return;
         }
         stopGalleryAudio();
-        const audio = new Audio(`/api/raw?path=${encodeURIComponent(p)}`);
+        const audio = new Audio();
         audio.volume = appState.audioVolume;
         audio.playbackRate = appState.audioRate;
         galleryPreviewAudio = audio;
@@ -2007,17 +2276,37 @@ function renderFolderGallery(dirObj) {
         btn.classList.add('active');
         btn.textContent = '⏸';
         const prog = card?.querySelector('.audio-mini-prog');
-        audio.addEventListener('timeupdate', () => {
+        const timeEl = card?.querySelector('.audio-inline-time');
+        const syncInline = () => {
           if (prog && audio.duration > 0) {
             prog.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
           }
-        });
+          if (timeEl) {
+            timeEl.textContent = `${formatAudioTime(audio.currentTime || 0)} / ${formatAudioTime(audio.duration || 0)}`;
+          }
+        };
+        audio.addEventListener('loadedmetadata', syncInline);
+        audio.addEventListener('timeupdate', syncInline);
         audio.addEventListener('ended', stopGalleryAudio);
         audio.addEventListener('error', () => {
           showToast('浏览器无法直接解码此音频，请点击卡片或用系统打开');
           stopGalleryAudio();
         });
-        audio.play().catch(() => {});
+        try {
+          const res = await fetch(`/api/raw?path=${encodeURIComponent(p)}`);
+          if (!res.ok || galleryPreviewAudio !== audio) return;
+          const blob = await res.blob();
+          if (galleryPreviewAudio !== audio) return;
+          const url = URL.createObjectURL(blob);
+          audio.src = url;
+          audio.addEventListener('ended', () => URL.revokeObjectURL(url), { once: true });
+          audio.play().catch(() => {});
+        } catch {
+          if (galleryPreviewAudio === audio) {
+            audio.src = `/api/raw?path=${encodeURIComponent(p)}`;
+            audio.play().catch(() => {});
+          }
+        }
       });
     });
 
