@@ -1038,7 +1038,10 @@
     transition: opacity .2s ease;
   }
 
-  /* Finder-style Context Menu */
+  .recent-tile, .home-row, .thumb-card, .audio-gallery-card, .other-card, .folder-card, .file-item, .audio-track, .film-item {
+    user-select: none;
+    -webkit-user-select: none;
+  }
   .ctx-menu {
     position: fixed;
     z-index: 150;
@@ -4299,15 +4302,13 @@ function showContextMenu(x, y, ctx) {
   menu.style.top = `${finalY}px`;
 }
 
-document.addEventListener('contextmenu', (e) => {
-  const target = e.target.closest(
+function findCtxTarget(node) {
+  const el = node && node.nodeType === 1 ? node : node?.parentElement;
+  if (!el) return null;
+  const target = el.closest(
     '[data-selectable-path], [data-sub-dir], .file-item[data-path], .recent-tile[data-open-file], .home-row[data-open-dir], .home-row[data-recent-dir], .audio-track[data-track-path], .film-item[data-film-path]'
   );
-  if (!target) {
-    closeContextMenu();
-    return;
-  }
-  e.preventDefault();
+  if (!target) return null;
   let path = '';
   let isDir = false;
   if (target.dataset.selectablePath) {
@@ -4335,12 +4336,29 @@ document.addEventListener('contextmenu', (e) => {
     path = target.dataset.filmPath;
     isDir = false;
   }
-  if (path) showContextMenu(e.clientX, e.clientY, { path, isDir });
-});
+  return path ? { path, isDir } : null;
+}
+
+document.addEventListener('contextmenu', (e) => {
+  const ctx = findCtxTarget(e.target);
+  if (!ctx) {
+    closeContextMenu();
+    return;
+  }
+  e.preventDefault();
+  e.stopPropagation();
+  window.getSelection()?.removeAllRanges();
+  showContextMenu(e.clientX, e.clientY, ctx);
+}, true);
 
 document.addEventListener('mousedown', (e) => {
+  if (e.button === 2 && findCtxTarget(e.target)) {
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    return;
+  }
   if (activeCtxMenu && !activeCtxMenu.contains(e.target)) closeContextMenu();
-});
+}, true);
 window.addEventListener('blur', closeContextMenu);
 window.addEventListener('scroll', closeContextMenu, true);
 
