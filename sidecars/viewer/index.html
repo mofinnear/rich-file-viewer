@@ -4066,12 +4066,17 @@ window.addEventListener('keydown', (e) => {
 /* ==================== BOOTSTRAP & LIVE SYNC ==================== */
 let lastConsumedActiveKey = '';
 let checkingActive = false;
+let loadedUiVersion = 0;
 
 async function checkActiveState() {
   if (checkingActive || document.hidden) return;
   checkingActive = true;
   try {
     const st = await apiFetch('/api/state');
+    if (loadedUiVersion && st.uiVersion && st.uiVersion !== loadedUiVersion) {
+      window.location.reload();
+      return;
+    }
     if (st.activePath) {
       const key = `${st.activePath}::${st.comparePath || ''}::${st.activeUpdatedAt || ''}`;
       if (key !== lastConsumedActiveKey) {
@@ -4106,6 +4111,7 @@ async function init() {
   }
 
   const st = await apiFetch('/api/state');
+  loadedUiVersion = st.uiVersion || 0;
   appState.homeDir = st.homeDir || '';
   appState.recent = st.recent || [];
   appState.bookmarks = st.bookmarks || [];

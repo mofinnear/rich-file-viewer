@@ -72,16 +72,27 @@ function recordRecent(filePath) {
 
 const app = new SidecarApp();
 
+const INDEX_HTML_PATH = join(HERE, 'index.html');
+
 app.page('/', () => new Response(
-  readFileSync(join(HERE, 'index.html'), 'utf8'),
-  { contentType: 'text/html; charset=utf-8' },
+  readFileSync(INDEX_HTML_PATH, 'utf8'),
+  {
+    contentType: 'text/html; charset=utf-8',
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'Pragma': 'no-cache',
+    },
+  },
 ));
 
 app.api('/api/state', () => {
   const state = loadState();
+  let uiVersion = 0;
+  try { uiVersion = Math.floor(statSync(INDEX_HTML_PATH).mtimeMs); } catch {}
   return {
     ...state,
     homeDir: homedir(),
+    uiVersion,
   };
 }, 'GET');
 
