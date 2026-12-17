@@ -312,20 +312,28 @@ app.api('/api/recent-dirs', (data) => {
 app.api('/api/siblings', (data) => {
   const filePath = normalizeUserPath(data.path);
   if (!filePath || !existsSync(filePath)) {
-    return { images: [] };
+    return { images: [], audios: [] };
   }
   const dirPath = dirname(filePath);
   const dirents = readdirSync(dirPath, { withFileTypes: true });
   const images = [];
+  const audios = [];
   for (const d of dirents) {
     if (d.name.startsWith('._') || d.name === '.DS_Store' || d.isDirectory()) continue;
     const full = join(dirPath, d.name);
-    if (classifyFile(full).kind === 'image') {
+    const kind = classifyFile(full).kind;
+    if (kind === 'image') {
       images.push({ name: d.name, path: full });
+    } else if (kind === 'audio') {
+      let size = 0;
+      try { size = statSync(full).size; } catch {}
+      audios.push({ name: d.name, path: full, size });
     }
   }
-  images.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true, sensitivity: 'base' }));
-  return { dir: dirPath, images };
+  const cmp = (a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true, sensitivity: 'base' });
+  images.sort(cmp);
+  audios.sort(cmp);
+  return { dir: dirPath, images, audios };
 }, 'GET');
 
 app.api('/api/preview', (data) => {

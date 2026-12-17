@@ -817,6 +817,223 @@
     margin: 0;
   }
 
+  /* Audio Player & Gallery Audio Cards */
+  .audio-stage {
+    flex: 1;
+    overflow: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    min-height: 0;
+  }
+  .audio-card-main {
+    width: min(720px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .audio-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .audio-disc {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .audio-title-wrap { min-width: 0; flex: 1; }
+  .audio-title {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .audio-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--dim);
+    font-family: var(--mono);
+  }
+  .audio-meta-tag {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .audio-wave-wrap {
+    position: relative;
+    height: 92px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+  }
+  .audio-wave-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .audio-wave-tip {
+    position: absolute;
+    top: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(15, 15, 22, 0.82);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    pointer-events: none;
+    transform: translateX(-50%);
+    display: none;
+  }
+  .audio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .audio-play-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+  }
+  .audio-play-btn:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+  .audio-time {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    min-width: 96px;
+  }
+  .audio-vol-wrap {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .audio-vol-slider {
+    width: 72px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+  .audio-playlist {
+    width: min(720px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .audio-playlist-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .audio-playlist-list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .audio-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    cursor: pointer;
+    font-size: 12.5px;
+  }
+  .audio-track:last-child { border-bottom: none; }
+  .audio-track:hover { background: var(--surface-2); }
+  .audio-track.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .audio-track .idx { width: 22px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .audio-track .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .audio-track .size { font-size: 11px; color: var(--dim); flex-shrink: 0; }
+
+  .audio-gallery-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 12px;
+    overflow: hidden;
+  }
+  .audio-gallery-card:hover { border-color: var(--accent); background: var(--surface-2); }
+  .audio-gallery-card.cmp-selected { border-color: var(--accent); background: var(--accent-soft); }
+  .audio-gallery-card.playing { border-color: var(--accent); }
+  .audio-gallery-card .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .audio-gallery-card .size { color: var(--dim); font-size: 11px; flex-shrink: 0; }
+  .audio-gallery-card .other-check {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .audio-gallery-card.cmp-selected .other-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .audio-mini-play {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .audio-mini-play.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .audio-mini-prog {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2.5px;
+    width: 0%;
+    background: var(--accent);
+    pointer-events: none;
+  }
+
   .filmstrip {
     height: 62px;
     display: flex;
@@ -963,6 +1180,11 @@ const appState = {
   sidebarTab: 'tree',
   currentFile: null,
   siblings: [],
+  audioSiblings: [],
+  audioRate: 1,
+  audioVolume: 1,
+  audioLoop: false,
+  audioAutoNext: true,
   lastViewedPath: '',
   lastGallery: null,
   filmstripOpen: true,
@@ -1243,12 +1465,14 @@ async function openTarget(rawTarget, compareTarget = '') {
       renderSidebarList();
     }
 
-    if (data.kind === 'image') {
+    if (data.kind === 'image' || data.kind === 'audio') {
       try {
         const sib = await apiFetch(`/api/siblings?path=${encodeURIComponent(data.path)}`);
         appState.siblings = sib.images || [];
+        appState.audioSiblings = sib.audios || [];
       } catch {
         appState.siblings = [];
+        appState.audioSiblings = [];
       }
     }
 
@@ -1262,7 +1486,13 @@ async function openTarget(rawTarget, compareTarget = '') {
   }
 }
 
+let activeStageCleanup = null;
+
 function clearStage() {
+  if (typeof activeStageCleanup === 'function') {
+    try { activeStageCleanup(); } catch {}
+    activeStageCleanup = null;
+  }
   const overlay = els.dropOverlay;
   els.stage.innerHTML = '';
   els.stage.appendChild(overlay);
@@ -1409,11 +1639,13 @@ function renderFolderGallery(dirObj) {
   const items = dirObj.items || [];
   const allDirs = items.filter((it) => it.isDir);
   const allImgs = items.filter((it) => !it.isDir && it.kind === 'image');
-  const allOthers = items.filter((it) => !it.isDir && it.kind !== 'image');
+  const allAudios = items.filter((it) => !it.isDir && it.kind === 'audio');
+  const allOthers = items.filter((it) => !it.isDir && it.kind !== 'image' && it.kind !== 'audio');
   const itemByPath = new Map(items.map((it) => [it.path, it]));
 
   const g = appState.gallery;
   if (!Number.isFinite(g.sizePx)) g.sizePx = 165;
+  if (g.filter === 'audio' && allAudios.length === 0) g.filter = 'all';
 
   const toolbar = document.createElement('div');
   toolbar.className = 'sub-toolbar';
@@ -1423,6 +1655,7 @@ function renderFolderGallery(dirObj) {
     <span class="sep"></span>
     <button class="btn-outline ${g.filter === 'all' ? 'active' : ''}" data-fg-filter="all">全部 (${items.length})</button>
     <button class="btn-outline ${g.filter === 'image' ? 'active' : ''}" data-fg-filter="image">图片 (${allImgs.length})</button>
+    ${allAudios.length ? `<button class="btn-outline ${g.filter === 'audio' ? 'active' : ''}" data-fg-filter="audio">音频 (${allAudios.length})</button>` : ''}
     <button class="btn-outline ${g.filter === 'doc' ? 'active' : ''}" data-fg-filter="doc">文档/其他 (${allOthers.length})</button>
     ${dirObj.recursive ? '' : `<button class="btn-outline ${g.filter === 'dir' ? 'active' : ''}" data-fg-filter="dir">文件夹 (${allDirs.length})</button>`}
     <input id="fgSearch" type="search" placeholder="筛选文件名或子目录..." value="${escapeHtml(g.query)}" style="min-width:120px;flex:1;max-width:220px">
@@ -1466,12 +1699,31 @@ function renderFolderGallery(dirObj) {
   statusBar.innerHTML = `
     <span style="font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(dirObj.path)}</span>
     <span class="spacer"></span>
-    <span>${dirObj.recursive ? `已穿透 ${dirObj.scannedDirs} 个目录 · ` : ''}${allImgs.length} 张图片${dirObj.recursive ? '' : ` · ${allDirs.length} 个子文件夹`} · ${allOthers.length} 个其他文件${dirObj.truncated ? '（已达 3000 上限）' : ''}</span>
+    <span>${dirObj.recursive ? `已穿透 ${dirObj.scannedDirs} 个目录 · ` : ''}${allImgs.length} 张图片${allAudios.length ? ` · ${allAudios.length} 个音频` : ''}${dirObj.recursive ? '' : ` · ${allDirs.length} 个子文件夹`} · ${allOthers.length} 个其他文件${dirObj.truncated ? '（已达 3000 上限）' : ''}</span>
   `;
   els.stage.appendChild(statusBar);
 
   let visibleFilePaths = [];
   let suppressClickAfterMarquee = false;
+  let galleryPreviewAudio = null;
+  let galleryPlayingPath = '';
+
+  const stopGalleryAudio = () => {
+    if (galleryPreviewAudio) {
+      galleryPreviewAudio.pause();
+      galleryPreviewAudio.src = '';
+      galleryPreviewAudio = null;
+    }
+    galleryPlayingPath = '';
+    scroll.querySelectorAll('.audio-gallery-card.playing').forEach((c) => {
+      c.classList.remove('playing');
+      const btn = c.querySelector('.audio-mini-play');
+      if (btn) { btn.classList.remove('active'); btn.textContent = '▶'; }
+      const prog = c.querySelector('.audio-mini-prog');
+      if (prog) prog.style.width = '0%';
+    });
+  };
+  activeStageCleanup = stopGalleryAudio;
 
   function updateBatchBar() {
     const count = g.selected.length;
@@ -1517,10 +1769,11 @@ function renderFolderGallery(dirObj) {
     const q = g.query.trim().toLowerCase();
     const matchQ = (it) => !q || it.name.toLowerCase().includes(q) || (it.relDir && it.relDir.toLowerCase().includes(q));
     const showImgs = (g.filter === 'all' || g.filter === 'image') ? allImgs.filter(matchQ) : [];
+    const showAudios = (g.filter === 'all' || g.filter === 'audio') ? allAudios.filter(matchQ) : [];
     const showDirs = (!dirObj.recursive && (g.filter === 'all' || g.filter === 'dir')) ? allDirs.filter(matchQ) : [];
     const showOthers = (g.filter === 'all' || g.filter === 'doc') ? allOthers.filter(matchQ) : [];
 
-    visibleFilePaths = [...showImgs.map((x) => x.path), ...showOthers.map((x) => x.path)];
+    visibleFilePaths = [...showImgs.map((x) => x.path), ...showAudios.map((x) => x.path), ...showOthers.map((x) => x.path)];
     const selSet = new Set(g.selected);
 
     let html = '';
@@ -1541,6 +1794,26 @@ function renderFolderGallery(dirObj) {
                 <span class="name">${escapeHtml(it.name)}</span>
                 <span class="size">${formatBytes(it.size)}</span>
               </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    if (showAudios.length > 0) {
+      html += `<div class="gallery-section">
+        <div class="gallery-section-title">🎵 音频 (${showAudios.length}) · 点 ▶ 就地试听，点卡片进入波形播放器</div>
+        <div class="other-grid">
+          ${showAudios.map((it) => {
+            const isSel = selSet.has(it.path);
+            const isPlaying = galleryPlayingPath === it.path;
+            return `<div class="audio-gallery-card ${isSel ? 'cmp-selected' : ''} ${isPlaying ? 'playing' : ''}" data-other-path="${escapeHtml(it.path)}" data-selectable-path="${escapeHtml(it.path)}" title="${escapeHtml(it.relDir ? it.relDir + '/' + it.name : it.name)} (${formatBytes(it.size)})">
+              <button type="button" class="other-check" data-pick-path="${escapeHtml(it.path)}" title="选中/取消选中">${isSel ? '✓' : ''}</button>
+              <button type="button" class="audio-mini-play ${isPlaying ? 'active' : ''}" data-quick-play="${escapeHtml(it.path)}" title="试听/暂停">${isPlaying ? '⏸' : '▶'}</button>
+              <span class="name">${escapeHtml(it.name)}</span>
+              ${it.relDir ? `<span class="other-rel" title="${escapeHtml(it.relDir)}">${escapeHtml(it.relDir)}</span>` : ''}
+              <span class="size">${formatBytes(it.size)}</span>
+              <div class="audio-mini-prog"></div>
             </div>`;
           }).join('')}
         </div>
@@ -1587,6 +1860,39 @@ function renderFolderGallery(dirObj) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleSelectPath(btn.dataset.pickPath, { shiftKey: e.shiftKey });
+      });
+    });
+
+    scroll.querySelectorAll('[data-quick-play]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const p = btn.dataset.quickPlay;
+        const card = btn.closest('.audio-gallery-card');
+        if (galleryPlayingPath === p && galleryPreviewAudio) {
+          stopGalleryAudio();
+          return;
+        }
+        stopGalleryAudio();
+        const audio = new Audio(`/api/raw?path=${encodeURIComponent(p)}`);
+        audio.volume = appState.audioVolume;
+        audio.playbackRate = appState.audioRate;
+        galleryPreviewAudio = audio;
+        galleryPlayingPath = p;
+        card?.classList.add('playing');
+        btn.classList.add('active');
+        btn.textContent = '⏸';
+        const prog = card?.querySelector('.audio-mini-prog');
+        audio.addEventListener('timeupdate', () => {
+          if (prog && audio.duration > 0) {
+            prog.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+          }
+        });
+        audio.addEventListener('ended', stopGalleryAudio);
+        audio.addEventListener('error', () => {
+          showToast('浏览器无法直接解码此音频，请点击卡片或用系统打开');
+          stopGalleryAudio();
+        });
+        audio.play().catch(() => {});
       });
     });
 
@@ -2785,13 +3091,348 @@ function renderCodeViewer(file, isJson) {
   paint();
 }
 
+function formatAudioTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '00:00';
+  const total = Math.floor(sec);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function renderAudioViewer(file) {
+  clearStage();
+  appState.lastViewedPath = file.path || '';
+  const list = appState.audioSiblings || [];
+  const sibIdx = list.findIndex((s) => s.path === file.path);
+  const prevTrack = sibIdx > 0 ? list[sibIdx - 1] : null;
+  const nextTrack = sibIdx >= 0 && sibIdx < list.length - 1 ? list[sibIdx + 1] : null;
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'sub-toolbar';
+  toolbar.innerHTML = `
+    <button id="auBack" class="btn-outline active" title="返回画廊 (Esc)">${(file.dir || appState.lastGallery?.dir) ? '← 返回画廊' : '← 返回'}</button>
+    <span class="sep"></span>
+    <button id="auPrev" class="btn-outline" ${prevTrack ? '' : 'disabled'} title="上一首">⏮ 上一首</button>
+    <button id="auNext" class="btn-outline" ${nextTrack ? '' : 'disabled'} title="下一首">下一首 ⏭</button>
+    <span class="sep"></span>
+    <select id="auRate" title="播放倍速">
+      ${[0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => `<option value="${r}" ${appState.audioRate === r ? 'selected' : ''}>${r}×</option>`).join('')}
+    </select>
+    <button id="auLoop" class="btn-outline ${appState.audioLoop ? 'active' : ''}" title="单曲循环">循环</button>
+    ${list.length > 1 ? `<button id="auAutoNext" class="btn-outline ${appState.audioAutoNext ? 'active' : ''}" title="播完自动下一首">连播</button>` : ''}
+    <span class="spacer"></span>
+    <span style="color:var(--dim);font-size:11.5px">Space 播放/暂停 · ←/→ ±5秒</span>
+  `;
+  els.stage.appendChild(toolbar);
+
+  const stageWrap = document.createElement('div');
+  stageWrap.className = 'audio-stage';
+  stageWrap.innerHTML = `
+    <div class="audio-card-main">
+      <div class="audio-header">
+        <div class="audio-disc">🎵</div>
+        <div class="audio-title-wrap">
+          <div class="audio-title" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</div>
+          <div class="audio-meta-row" id="auMetaRow">
+            <span class="audio-meta-tag">${escapeHtml((file.ext || '').replace(/^\./, '').toUpperCase() || 'AUDIO')}</span>
+            <span class="audio-meta-tag">${formatBytes(file.size)}</span>
+            <span class="audio-meta-tag" id="auDurationTag">加载中...</span>
+          </div>
+        </div>
+      </div>
+      <div class="audio-wave-wrap" id="auWaveWrap" title="点击或拖动波形跳转进度">
+        <canvas class="audio-wave-canvas" id="auCanvas"></canvas>
+        <div class="audio-wave-tip" id="auTip">00:00</div>
+      </div>
+      <div class="audio-controls">
+        <button id="auBack5" class="btn-outline" title="快退 5 秒 (←)">-5s</button>
+        <button id="auPlayBtn" class="audio-play-btn">▶ 播放</button>
+        <button id="auFwd5" class="btn-outline" title="快进 5 秒 (→)">+5s</button>
+        <span class="audio-time" id="auTime">00:00 / 00:00</span>
+        <div class="audio-vol-wrap">
+          <button id="auMute" class="btn-outline" title="静音/取消静音">🔊</button>
+          <input id="auVol" class="audio-vol-slider" type="range" min="0" max="1" step="0.02" value="${appState.audioVolume}">
+        </div>
+      </div>
+    </div>
+    ${list.length > 1 ? `
+      <div class="audio-playlist">
+        <div class="audio-playlist-head">同目录播放列表（${sibIdx >= 0 ? sibIdx + 1 : 1} / ${list.length}）</div>
+        <div class="audio-playlist-list" id="auPlaylist">
+          ${list.map((t, i) => `
+            <div class="audio-track ${t.path === file.path ? 'active' : ''}" data-track-path="${escapeHtml(t.path)}" title="${escapeHtml(t.name)}">
+              <span class="idx">${i + 1}</span>
+              <span class="name">${escapeHtml(t.name)}</span>
+              <span class="size">${formatBytes(t.size)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+  els.stage.appendChild(stageWrap);
+
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.volume = appState.audioVolume;
+  audio.playbackRate = appState.audioRate;
+  audio.loop = appState.audioLoop;
+  window.__rfvActiveAudio = audio;
+
+  let blobUrl = null;
+  let peaks = null;
+  let rafId = 0;
+  let disposed = false;
+
+  const canvas = stageWrap.querySelector('#auCanvas');
+  const waveWrap = stageWrap.querySelector('#auWaveWrap');
+  const tip = stageWrap.querySelector('#auTip');
+  const playBtn = stageWrap.querySelector('#auPlayBtn');
+  const timeEl = stageWrap.querySelector('#auTime');
+  const durTag = stageWrap.querySelector('#auDurationTag');
+  const metaRow = stageWrap.querySelector('#auMetaRow');
+
+  function drawWave() {
+    if (disposed) return;
+    const rect = waveWrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(100, Math.floor(rect.width));
+    const h = Math.max(40, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const progress = audio.duration > 0 ? Math.min(1, Math.max(0, audio.currentTime / audio.duration)) : 0;
+    const style = getComputedStyle(document.documentElement);
+    const accent = style.getPropertyValue('--accent').trim() || '#3b82f6';
+    const dim = style.getPropertyValue('--dim').trim() || '#9ca3af';
+
+    const bars = peaks && peaks.length ? peaks : Array.from({ length: 120 }, (_, i) => 0.14 + 0.08 * Math.sin(i * 0.45));
+    const count = bars.length;
+    const step = w / count;
+    const barW = Math.max(1.5, step * 0.62);
+    const midY = h / 2;
+
+    for (let i = 0; i < count; i++) {
+      const ratio = (i + 0.5) / count;
+      const amp = Math.max(0.06, bars[i]);
+      const barH = Math.max(4, amp * (h - 14));
+      const x = i * step + (step - barW) / 2;
+      ctx.fillStyle = ratio <= progress ? accent : dim;
+      ctx.globalAlpha = ratio <= progress ? 0.95 : 0.35;
+      ctx.beginPath();
+      ctx.roundRect(x, midY - barH / 2, barW, barH, 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    const px = progress * w;
+    ctx.fillStyle = accent;
+    ctx.fillRect(px - 1, 0, 2, h);
+  }
+
+  function updateTimeUI() {
+    const cur = audio.currentTime || 0;
+    const dur = audio.duration || 0;
+    timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+    if (dur > 0) durTag.textContent = `时长 ${formatAudioTime(dur)}`;
+    drawWave();
+  }
+
+  function tick() {
+    if (disposed) return;
+    updateTimeUI();
+    if (!audio.paused) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  const updatePlayBtn = () => {
+    playBtn.textContent = audio.paused ? '▶ 播放' : '⏸ 暂停';
+  };
+
+  audio.addEventListener('play', () => { updatePlayBtn(); tick(); });
+  audio.addEventListener('pause', () => { updatePlayBtn(); updateTimeUI(); });
+  audio.addEventListener('loadedmetadata', updateTimeUI);
+  audio.addEventListener('timeupdate', updateTimeUI);
+  audio.addEventListener('ended', () => {
+    updatePlayBtn();
+    if (!audio.loop && appState.audioAutoNext && nextTrack) {
+      openTarget(nextTrack.path);
+    }
+  });
+  audio.addEventListener('error', () => {
+    durTag.textContent = '浏览器不支持此编码，请点「系统打开」';
+  });
+
+  // Load into Blob URL for rock-solid seeking + decode waveform in one fetch (<= 40MB)
+  (async () => {
+    try {
+      if (file.size && file.size > 40 * 1024 * 1024) {
+        audio.src = file.rawUrl;
+        audio.play().catch(() => {});
+        drawWave();
+        return;
+      }
+      const res = await fetch(file.rawUrl);
+      if (!res.ok || disposed) return;
+      const arrBuf = await res.arrayBuffer();
+      if (disposed) return;
+      const blob = new Blob([arrBuf], { type: file.mime || 'audio/mpeg' });
+      blobUrl = URL.createObjectURL(blob);
+      audio.src = blobUrl;
+      audio.play().catch(() => {});
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+          ctx.close().catch(() => {});
+          if (disposed) return;
+          const chData = decoded.getChannelData(0);
+          const barCount = 150;
+          const blockSize = Math.max(1, Math.floor(chData.length / barCount));
+          const computed = [];
+          let maxPeak = 0.001;
+          for (let i = 0; i < barCount; i++) {
+            const start = i * blockSize;
+            const end = Math.min(chData.length, start + blockSize);
+            let peak = 0;
+            const stride = Math.max(1, Math.floor((end - start) / 128));
+            for (let j = start; j < end; j += stride) {
+              const v = Math.abs(chData[j]);
+              if (v > peak) peak = v;
+            }
+            computed.push(peak);
+            if (peak > maxPeak) maxPeak = peak;
+          }
+          peaks = computed.map((v) => v / maxPeak);
+          const srK = (decoded.sampleRate / 1000).toFixed(1).replace(/\.0$/, '');
+          const chLabel = decoded.numberOfChannels === 1 ? '单声道' : decoded.numberOfChannels === 2 ? '立体声' : `${decoded.numberOfChannels}声道`;
+          const extraTag = document.createElement('span');
+          extraTag.className = 'audio-meta-tag';
+          extraTag.textContent = `${srK} kHz · ${chLabel}`;
+          metaRow.appendChild(extraTag);
+          drawWave();
+        }
+      } catch {
+        drawWave();
+      }
+    } catch {
+      if (!disposed) {
+        audio.src = file.rawUrl;
+        audio.play().catch(() => {});
+      }
+    }
+  })();
+
+  const seekByClientX = (clientX) => {
+    if (!audio.duration) return;
+    const rect = waveWrap.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    audio.currentTime = ratio * audio.duration;
+    updateTimeUI();
+  };
+
+  let scrubbing = false;
+  waveWrap.addEventListener('mousedown', (e) => { scrubbing = true; seekByClientX(e.clientX); });
+  const onWaveMove = (e) => {
+    const rect = waveWrap.getBoundingClientRect();
+    if (scrubbing) {
+      seekByClientX(e.clientX);
+    }
+    if (audio.duration > 0 && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      tip.style.display = 'block';
+      tip.style.left = `${ratio * rect.width}px`;
+      tip.textContent = formatAudioTime(ratio * audio.duration);
+    } else if (!scrubbing) {
+      tip.style.display = 'none';
+    }
+  };
+  const onWaveUp = () => { scrubbing = false; };
+  waveWrap.addEventListener('mouseleave', () => { if (!scrubbing) tip.style.display = 'none'; });
+  window.addEventListener('mousemove', onWaveMove);
+  window.addEventListener('mouseup', onWaveUp);
+  window.addEventListener('resize', drawWave);
+
+  activeStageCleanup = () => {
+    disposed = true;
+    cancelAnimationFrame(rafId);
+    audio.pause();
+    audio.src = '';
+    if (window.__rfvActiveAudio === audio) window.__rfvActiveAudio = null;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    window.removeEventListener('mousemove', onWaveMove);
+    window.removeEventListener('mouseup', onWaveUp);
+    window.removeEventListener('resize', drawWave);
+  };
+
+  playBtn.addEventListener('click', () => {
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+  });
+  stageWrap.querySelector('#auBack5').addEventListener('click', () => {
+    audio.currentTime = Math.max(0, (audio.currentTime || 0) - 5);
+    updateTimeUI();
+  });
+  stageWrap.querySelector('#auFwd5').addEventListener('click', () => {
+    audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 5);
+    updateTimeUI();
+  });
+  stageWrap.querySelector('#auVol').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    appState.audioVolume = v;
+    audio.volume = v;
+    audio.muted = v === 0;
+    stageWrap.querySelector('#auMute').textContent = audio.muted ? '🔇' : '🔊';
+  });
+  stageWrap.querySelector('#auMute').addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    stageWrap.querySelector('#auMute').textContent = audio.muted ? '🔇' : '🔊';
+  });
+
+  toolbar.querySelector('#auBack').addEventListener('click', () => {
+    if (file.dir || appState.lastGallery?.dir) returnToGallery(file.dir);
+    else { appState.currentFile = null; renderWelcome(); }
+  });
+  if (prevTrack) toolbar.querySelector('#auPrev').addEventListener('click', () => openTarget(prevTrack.path));
+  if (nextTrack) toolbar.querySelector('#auNext').addEventListener('click', () => openTarget(nextTrack.path));
+  toolbar.querySelector('#auRate').addEventListener('change', (e) => {
+    const r = Number(e.target.value) || 1;
+    appState.audioRate = r;
+    audio.playbackRate = r;
+  });
+  toolbar.querySelector('#auLoop').addEventListener('click', () => {
+    appState.audioLoop = !appState.audioLoop;
+    audio.loop = appState.audioLoop;
+    toolbar.querySelector('#auLoop').classList.toggle('active', appState.audioLoop);
+  });
+  toolbar.querySelector('#auAutoNext')?.addEventListener('click', () => {
+    appState.audioAutoNext = !appState.audioAutoNext;
+    toolbar.querySelector('#auAutoNext').classList.toggle('active', appState.audioAutoNext);
+  });
+
+  stageWrap.querySelectorAll('[data-track-path]').forEach((el) => {
+    el.addEventListener('click', () => openTarget(el.dataset.trackPath));
+  });
+  const activeTrackEl = stageWrap.querySelector('.audio-track.active');
+  if (activeTrackEl) requestAnimationFrame(() => activeTrackEl.scrollIntoView({ block: 'nearest' }));
+}
+
 function renderMediaViewer(file, type) {
+  if (type === 'audio') return renderAudioViewer(file);
   clearStage();
   const box = document.createElement('div');
   box.className = 'media-box';
-  box.innerHTML = type === 'video'
-    ? `<video controls autoplay src="${escapeHtml(file.rawUrl)}"></video>`
-    : `<audio controls autoplay src="${escapeHtml(file.rawUrl)}" style="width:min(460px,90%)"></audio>`;
+  box.innerHTML = `<video controls autoplay src="${escapeHtml(file.rawUrl)}"></video>`;
   els.stage.appendChild(box);
 }
 
@@ -2873,8 +3514,9 @@ els.stage.addEventListener('drop', async (e) => {
   } else if (/\.(mp4|webm|mov)$/i.test(name)) {
     appState.currentFile = { kind: 'video', name, size: f.size, rawUrl: url };
     renderStage();
-  } else if (/\.(mp3|wav|ogg|m4a)$/i.test(name)) {
-    appState.currentFile = { kind: 'audio', name, size: f.size, rawUrl: url };
+  } else if (/\.(mp3|wav|ogg|m4a|flac|aac|opus|aiff|aif|weba)$/i.test(name)) {
+    appState.currentFile = { kind: 'audio', name, size: f.size, rawUrl: url, ext };
+    appState.audioSiblings = [];
     renderStage();
   } else if (/\.(xlsx|docx)$/i.test(name)) {
     renderError(`由于浏览器沙箱限制，拖拽的 ${name} 无法读取完整磁盘路径。请从左侧目录选择或在顶部输入框粘贴路径打开。`);
@@ -2957,6 +3599,53 @@ window.addEventListener('keydown', (e) => {
       renderWelcome();
     }
     return;
+  }
+  if (appState.currentFile?.kind === 'audio' && window.__rfvActiveAudio) {
+    const au = window.__rfvActiveAudio;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (au.paused) au.play().catch(() => {});
+      else au.pause();
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      au.currentTime = Math.max(0, (au.currentTime || 0) - 5);
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      au.currentTime = Math.min(au.duration || 0, (au.currentTime || 0) + 5);
+      return;
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && appState.currentFile.path) {
+      e.preventDefault();
+      const file = appState.currentFile;
+      const idx = appState.audioSiblings.findIndex((s) => s.path === file.path);
+      const nextTarget = appState.audioSiblings[idx + 1]?.path || appState.audioSiblings[idx - 1]?.path || '';
+      showModal({
+        title: '确认安全删除当前音频？',
+        confirmText: '确认移入待删除 / 回收站',
+        danger: true,
+        bodyHtml: `
+          <div style="font-size:12px;color:var(--dim);margin-bottom:8px">
+            文件不会被永久销毁：本机有 <code>safe-rm</code> 时会移入同盘 <code>99_待删除/</code>，否则移入系统回收站/废纸篓。
+          </div>
+          <div class="modal-list">${escapeHtml(file.name)}</div>
+        `,
+        onConfirm: async () => {
+          const res = await apiFetch('/api/files/delete', {
+            method: 'POST',
+            body: JSON.stringify({ paths: [file.path] }),
+          });
+          showToast(res.message || `已安全移除 ${file.name}`);
+          if (nextTarget) await openTarget(nextTarget);
+          else if (file.dir || appState.lastGallery?.dir) await returnToGallery(file.dir);
+          else { appState.currentFile = null; renderWelcome(); }
+        },
+      });
+      return;
+    }
   }
   if (appState.currentFile?.kind === 'image' && appState.siblings.length > 1) {
     const idx = appState.siblings.findIndex((s) => s.path === appState.currentFile.path);

@@ -1,6 +1,6 @@
 # 增强文件预览（Rich File Viewer）对话直达规则
 
-当你在回复中提及本地**图片**（`.png` / `.jpg` / `.jpeg` / `.webp` / `.gif` / `.svg` / `.bmp` / `.avif` / `.ico`）、**表格**（`.xlsx` / `.xlsm` / `.csv` / `.tsv`）、**PDF**（`.pdf`）、**Word 文档**（`.docx`）或**包含图片/交付物的文件夹**时，除了保留常规的 `file://` 链接外，请紧接着附带一键在「增强文件预览」右侧面板打开的 `sidecar://` 胶囊链接：
+当你在回复中提及本地**图片**（`.png` / `.jpg` / `.jpeg` / `.webp` / `.gif` / `.svg` / `.bmp` / `.avif` / `.ico`）、**音频**（`.mp3` / `.wav` / `.m4a` / `.flac` / `.ogg` / `.aac` / `.opus` / `.aiff`）、**表格**（`.xlsx` / `.xlsm` / `.csv` / `.tsv`）、**PDF**（`.pdf`）、**Word 文档**（`.docx`）或**包含图片/音频/交付物的文件夹**时，除了保留常规的 `file://` 链接外，请紧接着附带一键在「增强文件预览」右侧面板打开的 `sidecar://` 胶囊链接：
 
 - 文件格式：`[🔍 增强预览](sidecar://rich-file-viewer/viewer/?path=<URL编码后的绝对路径>)`
 - 文件夹格式：`[🔍 画廊预览](sidecar://rich-file-viewer/viewer/?path=<URL编码后的目录绝对路径>)`

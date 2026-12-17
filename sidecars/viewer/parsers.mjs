@@ -34,6 +34,13 @@ const MIME_MAP = {
   '.ogg': 'audio/ogg',
   '.m4a': 'audio/mp4',
   '.flac': 'audio/flac',
+  '.aac': 'audio/aac',
+  '.opus': 'audio/opus',
+  '.aiff': 'audio/aiff',
+  '.aif': 'audio/aiff',
+  '.weba': 'audio/webm',
+  '.caf': 'audio/x-caf',
+  '.wma': 'audio/x-ms-wma',
   '.html': 'text/html; charset=utf-8',
   '.htm': 'text/html; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
@@ -53,7 +60,7 @@ const SPREADSHEET_EXTS = new Set(['.xlsx', '.xlsm', '.csv', '.tsv', '.tab']);
 const MARKDOWN_EXTS = new Set(['.md', '.mdx', '.markdown']);
 const JSON_EXTS = new Set(['.json', '.jsonl', '.geojson']);
 const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mov', '.m4v']);
-const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);
+const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.aac', '.opus', '.aiff', '.aif', '.weba', '.caf', '.wma']);
 const TEXT_EXTS = new Set([
   '.txt', '.log', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.py', '.rs', '.go',
   '.java', '.c', '.cpp', '.cc', '.h', '.hpp', '.css', '.scss', '.less', '.html', '.htm',
